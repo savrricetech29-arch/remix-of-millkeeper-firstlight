@@ -1,6 +1,6 @@
-# Welcome to your Lovable project
+# Mill Control
 
-This project was built with [Lovable](https://lovable.dev).
+Rice mill operations app, copied from testsnacklery123/remix-of-mill-control with the username + password sign-in of 3-mill-control-room.
 
 ## Build with Lovable
 

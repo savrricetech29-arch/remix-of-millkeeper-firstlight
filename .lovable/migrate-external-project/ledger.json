@@ -1,0 +1,103 @@
+{
+  "source": "github: narsingk020/remix-of-millkeeper-firstlight (a Lovable project)",
+  "items": [
+    {
+      "capability": "code",
+      "source": "TanStack Start app (React 19), signed-in screens, tests",
+      "outcome": "All files copied unchanged from the repository",
+      "status": "in_progress",
+      "next_action": "Confirm build and tests"
+    },
+    {
+      "capability": "schema",
+      "source": "sql/01a_schema.sql + applied/*.sql + the two drizzle migrations in the repository",
+      "outcome": "Being applied unchanged to this project's Lovable Cloud database",
+      "status": "in_progress",
+      "next_action": "Apply in order and compare with the repository's database types"
+    },
+    {
+      "capability": "records",
+      "source": "source project's database (no export in repository)",
+      "outcome": "Repository holds no records; this project starts empty",
+      "status": "pending",
+      "next_action": "User supplies CSV/JSON exports if history must be kept"
+    },
+    {
+      "capability": "auth identities",
+      "source": "username + password accounts created by the Owner",
+      "outcome": "Sign-in code copied unchanged; no accounts carried over",
+      "status": "pending",
+      "next_action": "User creates the Owner account on first visit"
+    },
+    {
+      "capability": "authorization",
+      "source": "user_roles, user_tab_permissions, is_owner/has_role/is_staff",
+      "outcome": "Comes with the schema, unchanged",
+      "status": "in_progress",
+      "next_action": "Check after schema is applied"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "private storage buckets godown-photos, payment-proofs",
+      "outcome": "Buckets to be created; no files in the repository",
+      "status": "pending",
+      "next_action": "User supplies files if history must be kept"
+    },
+    {
+      "capability": "external providers",
+      "source": "Web Push (own Web Crypto implementation, VAPID_KEY_SEED)",
+      "outcome": "Code copied unchanged",
+      "status": "in_progress",
+      "next_action": "Generate VAPID_KEY_SEED"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "/api/public/push/send, /api/public/push/check-alarms",
+      "outcome": "Copied unchanged",
+      "status": "in_progress",
+      "next_action": ""
+    },
+    {
+      "capability": "callbacks",
+      "source": "none",
+      "outcome": "n/a",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "webhooks",
+      "source": "none",
+      "outcome": "n/a",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "schedules",
+      "source": "every-minute alarm check (not switched on in the source)",
+      "outcome": "Not created",
+      "status": "pending",
+      "next_action": "User decision"
+    },
+    {
+      "capability": "secrets",
+      "source": "VAPID_KEY_SEED, PUSH_CRON_SECRET (optional)",
+      "outcome": "Pending",
+      "status": "in_progress",
+      "next_action": "Generate VAPID_KEY_SEED"
+    },
+    {
+      "capability": "cutover",
+      "source": "source Lovable project",
+      "outcome": "Keeps running on its own database",
+      "status": "pending",
+      "next_action": "User decision"
+    },
+    {
+      "capability": "verification",
+      "source": "",
+      "outcome": "Pending",
+      "status": "in_progress",
+      "next_action": "Build, tests, sign-in page"
+    }
+  ]
+}

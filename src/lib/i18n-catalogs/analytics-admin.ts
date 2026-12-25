@@ -1,0 +1,57 @@
+export const teAnalyticsAdmin: Record<string, string> = {
+  "Add any existing paddy batches in your mill.":
+    "మీ మిల్లులో ఇప్పటికే ఉన్న వరి బ్యాచ్‌లను జోడించండి.",
+  "Add any existing rice batches in your mill.":
+    "మీ మిల్లులో ఇప్పటికే ఉన్న బియ్యం బ్యాచ్‌లను జోడించండి.",
+  "All records associated with this party": "ఈ పార్టీకి సంబంధించిన అన్ని రికార్డులు",
+  "Analysis Stage:": "విశ్లేషణ దశ:",
+  "Analysis recorded": "విశ్లేషణ నమోదు చేయబడింది",
+  "All entered percentage values must be between 0 and 100%":
+    "నమోదు చేసిన అన్ని శాతం విలువలు 0 మరియు 100% మధ్య ఉండాలి",
+  BACK: "వెనక్కి",
+  "Batch Details": "బ్యాచ్ వివరాలు",
+  "Batch Analysis": "బ్యాచ్ విశ్లేషణ",
+  "Could not save opening balances": "ప్రారంభ నిల్వలను భద్రపరచలేకపోయాం",
+  "COOKER ANALYSIS": "కుక్కర్ విశ్లేషణ",
+  "COMBINED COOKER ANALYSIS": "కుక్కర్ సమగ్ర విశ్లేషణ",
+  "DRY ANALYSIS": "ఎండబెట్టే విశ్లేషణ",
+  "DISCOLOUR GRAIN (%)": "రంగు మారిన ధాన్యం (%)",
+  "Enter the current state of your plant. Calculations will start from these opening figures. You can skip any field that is zero.":
+    "మీ ప్లాంట్ ప్రస్తుత స్థితిని నమోదు చేయండి. ఈ ప్రారంభ గణాంకాల నుండి లెక్కలు ప్రారంభమవుతాయి. సున్నా ఉన్న ఫీల్డ్‌లను ఖాళీగా వదిలేయవచ్చు.",
+  "Grade (e.g., A, B, C)": "గ్రేడ్ (ఉదా., A, B, C)",
+  "No analysis recorded": "విశ్లేషణ నమోదు కాలేదు",
+  "No analysis records yet.": "ఇంకా విశ్లేషణ రికార్డులు లేవు.",
+  "No transactions yet.": "ఇంకా లావాదేవీలు లేవు.",
+  "No transactions.": "లావాదేవీలు లేవు.",
+  "No batches yet.": "ఇంకా బ్యాచ్‌లు లేవు.",
+  "No sales yet.": "ఇంకా అమ్మకాలు లేవు.",
+  "No current input batch.": "ప్రస్తుత ఇన్‌పుట్ బ్యాచ్ లేదు.",
+  "No current input batches.": "ప్రస్తుత ఇన్‌పుట్ బ్యాచ్‌లు లేవు.",
+  "No timeline events": "టైమ్‌లైన్ ఈవెంట్‌లు లేవు",
+  "No Party Selected": "పార్టీ ఎంచుకోలేదు",
+  "No party selected": "పార్టీ ఎంచుకోలేదు",
+  "No record selected": "రికార్డు ఎంచుకోలేదు",
+  "Opening balances saved": "ప్రారంభ నిల్వలు భద్రపరచబడ్డాయి",
+  "Operational & financial exportable reports (CSV/Excel-compatible).":
+    "కార్యాచరణ మరియు ఆర్థిక నివేదికలను CSV/Excel రూపంలో ఎగుమతి చేయవచ్చు.",
+  "Recent Paddy Batches": "ఇటీవలి వరి బ్యాచ్‌లు",
+  "Recent Sales": "ఇటీవలి అమ్మకాలు",
+  "Recent Transactions": "ఇటీవలి లావాదేవీలు",
+  "Select one or more paddy silos to view their details.":
+    "వివరాలను చూడటానికి ఒకటి లేదా అంతకంటే ఎక్కువ వరి సైలోలను ఎంచుకోండి.",
+  "The live inventory, lot list and movement history appear here for the selected silo.":
+    "ఎంచుకున్న సైలోకు సంబంధించిన ప్రత్యక్ష ఇన్వెంటరీ, లాట్ జాబితా మరియు కదలికల చరిత్ర ఇక్కడ కనిపిస్తాయి.",
+  "Today's Production": "ఈరోజు ఉత్పత్తి",
+  "View all →": "అన్నీ చూడండి →",
+  "Live operations snapshot": "ప్రత్యక్ష కార్యకలాపాల సంగ్రహం",
+  "Total:": "మొత్తం:",
+  "No batches linked to this party.": "ఈ పార్టీకి బ్యాచ్‌లు అనుసంధానించలేదు.",
+  "Parboiling cooker at {fill}% capacity, status {statusLabel}":
+    "పార్బాయిలింగ్ కుక్కర్ సామర్థ్యం {fill}%, స్థితి {statusLabel}",
+  "Parboiling cooker at {pct}% capacity": "పార్బాయిలింగ్ కుక్కర్ సామర్థ్యం {pct}%",
+  "Dryer at {pct}% capacity": "డ్రైయర్ సామర్థ్యం {pct}%",
+  "{type} at {pct}% capacity": "{type} సామర్థ్యం {pct}%",
+  "DRIED PLANT BATCH {batchNumber}": "ఎండిన ప్లాంట్ బ్యాచ్ {batchNumber}",
+  "PLANT BATCH {batchNumber}": "ప్లాంట్ బ్యాచ్ {batchNumber}",
+  "{batchType} {batchNumber}": "{batchType} {batchNumber}",
+};
