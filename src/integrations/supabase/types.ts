@@ -1753,6 +1753,8 @@ export type Database = {
           quantity: number
           source: string
           variety: string | null
+          workflow_id: string | null
+          workflow_type: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1766,6 +1768,8 @@ export type Database = {
           quantity?: number
           source?: string
           variety?: string | null
+          workflow_id?: string | null
+          workflow_type?: string | null
         }
         Update: {
           created_at?: string
@@ -1778,6 +1782,8 @@ export type Database = {
           quantity?: number
           source?: string
           variety?: string | null
+          workflow_id?: string | null
+          workflow_type?: string | null
         }
         Relationships: [
           {
@@ -5094,6 +5100,10 @@ export type Database = {
         Returns: boolean
       }
       batch_history: { Args: { p_batch_id: string }; Returns: Json }
+      batch_history_stage_node: {
+        Args: { p_batch_id: string; p_depth: number }
+        Returns: Record<string, unknown>
+      }
       batch_history_stages: {
         Args: { p_batch_id: string; p_depth?: number }
         Returns: Json[]
@@ -5101,6 +5111,14 @@ export type Database = {
       batch_lineage_ids: {
         Args: { p_batch_id: string; p_depth?: number }
         Returns: string[]
+      }
+      batch_lineage_node: {
+        Args: { p_batch_id: string }
+        Returns: Record<string, unknown>
+      }
+      batch_process_node: {
+        Args: { p_batch_id: string }
+        Returns: Record<string, unknown>
       }
       batch_process_seconds: {
         Args: { p_batch_id: string; p_depth?: number }
@@ -5145,6 +5163,10 @@ export type Database = {
       }
       cancel_cooker_unload: {
         Args: { p_cooker_operation_id: string }
+        Returns: boolean
+      }
+      cancel_issue_holding: {
+        Args: { p_holding_entry_id: string }
         Returns: boolean
       }
       cancel_paddy_unload: {
@@ -5274,6 +5296,7 @@ export type Database = {
         }
         Returns: string
       }
+      default_process_key: { Args: Record<PropertyKey, never>; Returns: string }
       dryer_holding_metadata: {
         Args: { p_dryer_id: string; p_include_holding_id?: string }
         Returns: {
@@ -5404,6 +5427,27 @@ export type Database = {
       issue_to_mill: {
         Args: { p_source_event_id: string; p_source_silo_id: string }
         Returns: string
+      }
+      issue_truck_to_unload: {
+        Args: {
+          p_deduction_pct?: number
+          p_govt_agency_id?: string
+          p_gross_weight: number
+          p_intake_date?: string
+          p_issue_number?: number
+          p_moisture_pct?: number
+          p_owner_name: string
+          p_owner_party_id?: string
+          p_owner_type: Database["public"]["Enums"]["owner_type"]
+          p_purchase_rate?: number
+          p_remarks?: string
+          p_storage_choice: Database["public"]["Enums"]["storage_choice"]
+          p_truck_number?: string
+          p_truck_owner_party_id?: string
+          p_truck_sheet_number?: string
+          p_variety?: string
+        }
+        Returns: Json
       }
       join_distinct_labels: { Args: { p_values: string[] }; Returns: string }
       land_intake_in_place: {
@@ -5604,6 +5648,10 @@ export type Database = {
         }
         Returns: string
       }
+      release_place_loading: {
+        Args: { p_place_id: string; p_qty: number }
+        Returns: undefined
+      }
       release_storage_location_lock: {
         Args: {
           p_storage_place_id: string
@@ -5739,6 +5787,10 @@ export type Database = {
           started_at: string
         }[]
       }
+      start_stored_unload: {
+        Args: { p_intake_id: string; p_lot_number?: string; p_place_id: string }
+        Returns: undefined
+      }
       start_unload_batch: {
         Args: {
           p_allocations: Json
@@ -5766,9 +5818,14 @@ export type Database = {
           started_at: string
         }[]
       }
+      storage_place_reserved: { Args: { p_place_id: string }; Returns: number }
       take_from_godown_lots: {
         Args: { p_godown_id: string; p_quantity: number }
         Returns: undefined
+      }
+      take_stock_out_of_storage: {
+        Args: { p_lots: Json; p_remarks?: string; p_source_id: string }
+        Returns: number
       }
       take_transfer_adjustments: {
         Args: {

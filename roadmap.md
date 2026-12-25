@@ -4,7 +4,8 @@
 
 Copied unchanged from the GitHub repository narsingk020/remix-of-millkeeper-firstlight, with a new, empty database built from the SQL in the repository.
 
-- [ ] Missing database pieces — the repository does not contain the SQL for these, so they could not be created here; waits on the owner supplying them (or access to the original project): functions `issue_truck_to_unload`, `start_stored_unload` (Intake), `cancel_issue_holding` (Issue to Dryer / Cooker), `storage_place_reserved`, `take_stock_out_of_storage` (Silos), `default_process_key`, `release_place_loading`, `batch_history_stage_node`, `batch_lineage_node`, `batch_process_node`, and the columns `workflow_id`, `workflow_type` on `godown_arrival_plans`.
+- [x] Missing database pieces — added on 25 Dec 2026 from the SQL the owner exported from the original database (10 functions, updated batch history / godown arrival functions, and the columns `workflow_id`, `workflow_type` on `godown_arrival_plans`). Not yet taken through the screens with a signed-in account.
+- [ ] `sync_govt_obligation_for_batch` came in with the owner's SQL but nothing runs it here: the export did not include the trigger that calls it, so a government batch's obligation is still created only when the batch is first saved (`trg_batch_oblig`). Waits on the trigger definition from the original database.
 - [ ] Create the real Owner account on the sign-in page (first visit).
 
 ## Set up in this project (24 Dec 2026)
