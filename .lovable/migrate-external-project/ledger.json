@@ -11,9 +11,9 @@
     {
       "capability": "schema",
       "source": "sql/01a_schema.sql + applied/*.sql + the two drizzle migrations in the repository",
-      "outcome": "Applied unchanged: sql/01a_schema.sql, applied/*.sql, then the two drizzle migrations. 10 functions and 2 columns of the original database have no SQL in the repository and are missing here (listed in roadmap.md).",
+      "outcome": "Applied in the order listed in README.md. The 10 functions and 2 columns missing from the repository were added from the owner's export (sql/52), plus sql/53, sql/54 and the obligation trigger (sql/55).",
       "status": "in_progress",
-      "next_action": "User supplies the missing SQL or access to the original project"
+      "next_action": "Check with real accounts and stock"
     },
     {
       "capability": "records",
