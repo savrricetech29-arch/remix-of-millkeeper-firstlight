@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/db";
@@ -70,7 +71,7 @@ export function LedgerPage({
           .in("payment_mode", modes as any),
       ]);
       const out: Row[] = [];
-      (coll.data ?? []).forEach((r: any) =>
+      loadedRows(coll, "ledger-page").forEach((r: any) =>
         out.push({
           date: r.created_at ?? r.receipt_date,
           kind: "in",
@@ -81,7 +82,7 @@ export function LedgerPage({
           amount: Number(r.amount),
         }),
       );
-      (pay.data ?? []).forEach((r: any) =>
+      loadedRows(pay, "ledger-page").forEach((r: any) =>
         out.push({
           date: r.created_at ?? r.payment_date,
           kind: "out",
@@ -92,7 +93,7 @@ export function LedgerPage({
           amount: Number(r.amount),
         }),
       );
-      (exp.data ?? []).forEach((r: any) =>
+      loadedRows(exp, "ledger-page").forEach((r: any) =>
         out.push({
           date: r.created_at ?? r.expense_date,
           kind: "out",
@@ -103,7 +104,7 @@ export function LedgerPage({
           amount: Number(r.amount),
         }),
       );
-      (loans.data ?? []).forEach((r: any) =>
+      loadedRows(loans, "ledger-page").forEach((r: any) =>
         out.push({
           date: r.created_at ?? r.loan_date,
           kind: r.party_type === "borrower" ? "in" : "out",

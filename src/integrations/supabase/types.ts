@@ -5099,6 +5099,10 @@ export type Database = {
         Args: { p_storage_place_ids: string[] }
         Returns: boolean
       }
+      assert_transfer_allowed: {
+        Args: { p_destination_id: string; p_source_id: string }
+        Returns: undefined
+      }
       batch_history: { Args: { p_batch_id: string }; Returns: Json }
       batch_history_stage_node: {
         Args: { p_batch_id: string; p_depth: number }
@@ -5167,6 +5171,10 @@ export type Database = {
       }
       cancel_issue_holding: {
         Args: { p_holding_entry_id: string }
+        Returns: boolean
+      }
+      cancel_mill_batch: {
+        Args: { p_mill_transfer_id: string }
         Returns: boolean
       }
       cancel_paddy_unload: {

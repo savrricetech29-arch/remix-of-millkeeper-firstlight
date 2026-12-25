@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +31,7 @@ function Page() {
     roles.every((role) => role === "procurement_manager" || role === "production_operator");
   const { data: inv } = useQuery({
     queryKey: ["inv"],
-    queryFn: async () => (await supabase.from("inventory").select("*")).data ?? [],
+    queryFn: async () => loadedRows(await supabase.from("inventory").select("*"), "inventory"),
   });
   const { data: inventoryFallback } = useQuery({
     queryKey: ["inventory-fallback"],
@@ -45,27 +46,30 @@ function Page() {
         supabase.from("sales").select("product, quantity_qtl"),
       ]);
       return {
-        intakes: intakes.data ?? [],
-        runs: runs.data ?? [],
-        sales: sales.data ?? [],
+        intakes: loadedRows(intakes, "inventory"),
+        runs: loadedRows(runs, "inventory"),
+        sales: loadedRows(sales, "inventory"),
       };
     },
   });
   const { data: prodToday } = useQuery({
     queryKey: ["prod-today", today],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("production_runs")
           .select("rice_qtl, bran_qtl, broken_rice_qtl, husk_qtl")
-          .eq("run_date", today)
-      ).data ?? [],
+          .eq("run_date", today),
+        "inventory",
+      ),
   });
   const { data: salesToday } = useQuery({
     queryKey: ["sales-today", today],
     queryFn: async () =>
-      (await supabase.from("sales").select("product, quantity_qtl").eq("sale_date", today)).data ??
-      [],
+      loadedRows(
+        await supabase.from("sales").select("product, quantity_qtl").eq("sale_date", today),
+        "inventory",
+      ),
   });
 
   const fallbackStock = useMemo(() => {

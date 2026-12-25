@@ -1,7 +1,8 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { storedProcessDone } from "@/lib/process-done";
 import { createFileRoute } from "@tanstack/react-router";
 import { useProcesses } from "@/lib/use-processes";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, X } from "lucide-react";
 import { supabase } from "@/lib/db";
@@ -52,6 +53,7 @@ import {
 import { isGodown } from "@/lib/godown-arrivals";
 import { flushTransferAdjustments } from "@/lib/transfer-adjustment-saves";
 import { useRiceLotRecords } from "@/lib/use-rice-lots";
+import { createInFlight } from "@/lib/in-flight";
 
 export const Route = createFileRoute("/_authenticated/mill")({
   head: () => ({ meta: [{ title: "Mill — Rice Mill Ops" }] }),
@@ -127,11 +129,12 @@ function MillPage() {
   const [analysisTransfer, setAnalysisTransfer] = useState<MillTransfer | null>(null);
   const [savingAnalysis, setSavingAnalysis] = useState(false);
   const queryClient = useQueryClient();
+  const inFlight = useRef(createInFlight());
 
   const { data: places = [] } = useQuery<Place[]>({
     queryKey: ["mill-places"],
     queryFn: async () =>
-      (await supabase.from("storage_places").select(PLACE_COLUMNS).order("name")).data ?? [],
+      loadedRows(await supabase.from("storage_places").select(PLACE_COLUMNS).order("name"), "mill"),
     refetchInterval: 5000,
   });
   // Places held by another move, so they are not offered for the rice.
@@ -140,8 +143,10 @@ function MillPage() {
   >({
     queryKey: ["mill-place-locks"],
     queryFn: async () =>
-      (await supabase.from("storage_location_locks").select("storage_place_id, workflow_type"))
-        .data ?? [],
+      loadedRows(
+        await supabase.from("storage_location_locks").select("storage_place_id, workflow_type"),
+        "mill",
+      ),
     refetchInterval: 5000,
   });
   const busyBy = useMemo(() => {
@@ -167,26 +172,28 @@ function MillPage() {
   const { data: dryingEvents = [] } = useQuery({
     queryKey: ["silos-drying-events"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("drying_events")
           .select(
             "id, qty, status, dryer_id, paddy_silo_id, unload_silo_id, plant_batch_id, drying_session_id, dried_plant_batch_id, cooked_plant_batch_id, paddy_issued_for_production_id, dried_plant_batches(batch_number), created_at, unloaded_at, process, variety, process_done, rice_stage, issued_group_key, paddy_issued_for_production!drying_events_paddy_issued_for_production_id_fkey(issue_name, process, paddy_batches(batch_number, owner_name, variety, paddy_intakes(lot_number)))",
           )
-          .order("created_at", { ascending: false })
-      ).data ?? [],
+          .order("created_at", { ascending: false }),
+        "mill",
+      ),
   });
   const { data: issued = [] } = useQuery({
     queryKey: ["silos-issued"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("paddy_issued_for_production")
           .select(
             "id, issue_name, process, issued_at, paddy_batches(id, batch_number, owner_name, owner_type, variety, paddy_intakes(lot_number)), production_runs!paddy_issued_for_production_id(paddy_used_qtl, created_at, paddy_silo_id)",
           )
-          .order("issued_at", { ascending: false })
-      ).data ?? [],
+          .order("issued_at", { ascending: false }),
+        "mill",
+      ),
   });
   const riceRecords = useRiceLotRecords(true);
   const records = useMemo(
@@ -196,14 +203,15 @@ function MillPage() {
   const { data: transfers = [] } = useQuery<MillTransfer[]>({
     queryKey: ["mill-transfers"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("mill_transfers")
           .select(
             "*,mill_analysis_records(*),mill_batch_sources(id,quantity,batch_name,variety,process,plant_batch_id,dried_plant_batch_id,cooked_plant_batch_id,paddy_batches(batch_number)),mill_batch_destinations(id,quantity,storage_place_id,storage_places(name,type))",
           )
-          .order("issued_at", { ascending: false })
-      ).data ?? [],
+          .order("issued_at", { ascending: false }),
+        "mill",
+      ),
   });
 
   const millSilos = places.filter((place) => place.type === "mill_paddy_silo");
@@ -289,6 +297,23 @@ function MillPage() {
       refresh();
     },
     onError: (error: any) => toast.error(error.message || "Failed to store the rice"),
+  });
+
+  // Until the rice is stored, an issue to the mill can be called off: the grain goes back
+  // into the Mill paddy silo it left and the Mill Batch is removed.
+  const cancelTransfer = useMutation({
+    mutationFn: async (transfer: MillTransfer) => {
+      const { error } = await supabase.rpc("cancel_mill_batch", {
+        p_mill_transfer_id: transfer.id,
+      });
+      if (error) throw error;
+      return transfer.batch_number;
+    },
+    onSuccess: (name) => {
+      toast.success(`${name} ${t("cancelled")}`);
+      refresh();
+    },
+    onError: (error: any) => toast.error(error.message || t("Failed to cancel the issue")),
   });
 
   /** Stores the rice of one Mill Batch, warning first when a place already holds different grain. */
@@ -382,10 +407,26 @@ function MillPage() {
               {t("Issued:")} {fmtDateTime(transfer.issued_at)}
             </div>
           </div>
-          <Button variant="outline" onClick={() => setAnalysisTransfer(transfer)}>
-            {t("Analysis")}
-            {analysis.length ? ` (${analysis.length})` : ""}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {canComplete ? (
+              <Button
+                variant="outline"
+                data-testid={`mill-cancel-${transfer.batch_number}`}
+                disabled={cancelTransfer.isPending || completeTransfer.isPending}
+                onClick={() =>
+                  inFlight.current.run(`cancel-${transfer.id}`, () =>
+                    cancelTransfer.mutateAsync(transfer).catch(() => undefined),
+                  )
+                }
+              >
+                {cancelTransfer.isPending ? t("Cancelling…") : t("Cancel")}
+              </Button>
+            ) : null}
+            <Button variant="outline" onClick={() => setAnalysisTransfer(transfer)}>
+              {t("Analysis")}
+              {analysis.length ? ` (${analysis.length})` : ""}
+            </Button>
+          </div>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-4 rounded-md border border-border bg-muted/50 p-3 text-sm">
           <div>
@@ -461,7 +502,7 @@ function MillPage() {
                 <div key={entry.key}>{godownArrivals.fields(entry)}</div>
               ))
             }
-            busy={completeTransfer.isPending}
+            busy={completeTransfer.isPending || cancelTransfer.isPending}
             onStore={(rows) => storeRice(transfer, rows)}
           />
         ) : null}

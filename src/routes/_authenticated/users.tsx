@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -60,11 +61,11 @@ function Page() {
   const { data: profiles } = useQuery({
     queryKey: ["profiles"],
     queryFn: async () =>
-      (await supabase.from("profiles").select("*").order("created_at")).data ?? [],
+      loadedRows(await supabase.from("profiles").select("*").order("created_at"), "users"),
   });
   const { data: roles } = useQuery({
     queryKey: ["all-roles"],
-    queryFn: async () => (await supabase.from("user_roles").select("*")).data ?? [],
+    queryFn: async () => loadedRows(await supabase.from("user_roles").select("*"), "users"),
   });
   const {
     data: tabPermissions,

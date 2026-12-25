@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/db";
 
@@ -16,11 +17,11 @@ export function usePendingCounts() {
           .eq("dispatch_type", "sale")
           .or("total_amount.is.null,total_amount.eq.0"),
       ]);
-      const batchPending = (batches.data ?? []).filter((b: any) => {
+      const batchPending = loadedRows(batches, "pending-counts").filter((b: any) => {
         const p = b.procurements?.[0];
         return !p || !p.total_amount || +p.total_amount === 0;
       }).length;
-      const salesPending = sales.data?.length ?? 0;
+      const salesPending = loadedRows(sales, "pending-counts").length;
       return { batches: batchPending, sales: salesPending, total: batchPending + salesPending };
     },
     refetchInterval: 30000,

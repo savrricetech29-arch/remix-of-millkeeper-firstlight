@@ -1,4 +1,4 @@
-import { loadedRows } from "@/lib/loaded-rows";
+import { failIfNotLoaded, loadedRows } from "@/lib/loaded-rows";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -438,13 +438,11 @@ export function PartyDetailsPanel() {
         source: "batch_payment",
       }));
 
-      const expenses = [...rows(expensesResp), ...supplierPayments].sort(
-        (a: any, b: any) => {
-          const aDate = new Date(a.expense_date).getTime();
-          const bDate = new Date(b.expense_date).getTime();
-          return bDate - aDate;
-        },
-      );
+      const expenses = [...rows(expensesResp), ...supplierPayments].sort((a: any, b: any) => {
+        const aDate = new Date(a.expense_date).getTime();
+        const bDate = new Date(b.expense_date).getTime();
+        return bDate - aDate;
+      });
 
       const records = [
         ...expenses,
@@ -499,11 +497,12 @@ export function PartyDetailsPanel() {
     queryFn: async () => {
       if (!selectedPartyId) return [];
       if (auditRecordIds.length === 0) return [];
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("transaction_audit_log")
         .select("*")
         .in("record_id", auditRecordIds)
         .order("created_at", { ascending: false });
+      failIfNotLoaded(error, "party-details");
       return data ?? [];
     },
   });

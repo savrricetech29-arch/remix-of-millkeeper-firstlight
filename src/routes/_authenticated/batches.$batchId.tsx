@@ -1,3 +1,4 @@
+import { loadedRecord } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/db";
@@ -293,13 +294,14 @@ function BatchDetail() {
   const { data: batch } = useQuery({
     queryKey: ["batch", batchId],
     queryFn: async () =>
-      (
+      loadedRecord(
         await supabase
           .from("paddy_batches")
           .select("*, govt_agencies(name)")
           .eq("id", batchId)
-          .maybeSingle()
-      ).data,
+          .maybeSingle(),
+        "batches",
+      ),
   });
   const { data: intakes, error: intakesError } = useQuery({
     queryKey: ["batch-intakes", batchId],

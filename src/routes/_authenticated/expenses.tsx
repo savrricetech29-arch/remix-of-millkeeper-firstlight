@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/language";
 import { useState, useEffect } from "react";
@@ -75,18 +76,20 @@ function Expenses() {
 
   const { data: parties } = useQuery({
     queryKey: ["parties"],
-    queryFn: async () => (await supabase.from("parties").select("*").order("name")).data ?? [],
+    queryFn: async () =>
+      loadedRows(await supabase.from("parties").select("*").order("name"), "expenses"),
   });
   const { data: recent } = useQuery({
     queryKey: ["recent-expenses"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("expenses")
           .select("*, parties(name, party_category, default_expense_category)")
           .order("created_at", { ascending: false })
-          .limit(15)
-      ).data ?? [],
+          .limit(15),
+        "expenses",
+      ),
   });
 
   const selectedParty = parties?.find((p: any) => p.id === form.party_id);

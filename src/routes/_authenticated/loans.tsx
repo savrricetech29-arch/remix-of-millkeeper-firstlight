@@ -1,3 +1,4 @@
+import { failIfNotLoaded, loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/language";
 import { useEffect, useState } from "react";
@@ -85,29 +86,32 @@ function Loans() {
 
   const { data: parties = [] } = useQuery({
     queryKey: ["parties"],
-    queryFn: async () => (await supabase.from("parties").select("*").order("name")).data ?? [],
+    queryFn: async () =>
+      loadedRows(await supabase.from("parties").select("*").order("name"), "loans"),
   });
 
   const { data: loans = [] } = useQuery({
     queryKey: ["loans"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("loans")
           .select("*, parties(name)")
-          .order("created_at", { ascending: false })
-      ).data ?? [],
+          .order("created_at", { ascending: false }),
+        "loans",
+      ),
   });
 
   const { data: interestCalculations = [] } = useQuery({
     queryKey: ["interest-calculations"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("interest_calculations")
           .select("*, loans(loan_date, party_type, party_name, amount, interest_rate)")
-          .order("due_date", { ascending: true })
-      ).data ?? [],
+          .order("due_date", { ascending: true }),
+        "loans",
+      ),
   });
 
   const activeLoans = loans.filter((loan: any) => loan.party_type === activeTab);
@@ -134,11 +138,12 @@ function Loans() {
     queryFn: async () => {
       if (!historyLoanId)
         return { loan: null, interest: [], expenses: [], collections: [], profiles: [] };
-      const { data: loanData } = await supabase
+      const { data: loanData, error: loanError } = await supabase
         .from("loans")
         .select("*")
         .eq("id", historyLoanId)
         .single();
+      failIfNotLoaded(loanError, "loans");
       const tag = `[loan:${historyLoanId}]`;
       const [interestRes, expensesRes, collectionsRes] = await Promise.all([
         supabase
@@ -156,13 +161,15 @@ function Loans() {
           .or(`reference.ilike.%${tag}%,notes.ilike.%${tag}%`),
       ]);
 
-      const relatedExpenses = expensesRes.data ?? [];
-      const relatedCollections = collectionsRes.data ?? [];
+      const relatedExpenses = loadedRows(expensesRes, "loans");
+      const relatedCollections = loadedRows(collectionsRes, "loans");
 
       const userIds = Array.from(
         new Set([
           ...(loanData?.created_by ? [loanData.created_by] : []),
-          ...(interestRes.data ?? []).map((r: any) => r.created_by).filter(Boolean),
+          ...loadedRows(interestRes, "loans")
+            .map((r: any) => r.created_by)
+            .filter(Boolean),
           ...(relatedExpenses || []).map((r: any) => r.created_by).filter(Boolean),
           ...(relatedCollections || []).map((r: any) => r.created_by).filter(Boolean),
         ]),
@@ -170,13 +177,15 @@ function Loans() {
 
       const profiles =
         userIds.length > 0
-          ? ((await supabase.from("profiles").select("id, email, full_name").in("id", userIds))
-              .data ?? [])
+          ? loadedRows(
+              await supabase.from("profiles").select("id, email, full_name").in("id", userIds),
+              "loans",
+            )
           : [];
 
       return {
         loan: loanData ?? null,
-        interest: interestRes.data ?? [],
+        interest: loadedRows(interestRes, "loans"),
         expenses: relatedExpenses,
         collections: relatedCollections,
         profiles,

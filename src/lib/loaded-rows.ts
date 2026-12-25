@@ -17,3 +17,14 @@ export function loadedRows(
   }
   return result.data ?? [];
 }
+
+/** The same for a read that is not a plain list: throws, and says so, when it failed. */
+export function failIfNotLoaded(error: unknown, screen = "plant"): void {
+  if (error) loadedRows({ data: null, error }, screen);
+}
+
+/** One record (or none) from a read, or a thrown error when the read failed. */
+export function loadedRecord(result: { data: any; error: unknown }, screen = "plant"): any {
+  failIfNotLoaded(result.error, screen);
+  return result.data;
+}

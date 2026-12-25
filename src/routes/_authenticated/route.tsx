@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import {
   createFileRoute,
   Outlet,
@@ -156,22 +157,24 @@ function GlobalProcessAlarm() {
   const { data: dryerRuns = [] } = useQuery({
     queryKey: ["global-dryer-runs"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("dryer_runs")
-          .select("id, dryer_id, started_at, ended_at, target_duration_seconds")
-      ).data ?? [],
+          .select("id, dryer_id, started_at, ended_at, target_duration_seconds"),
+        "route",
+      ),
     refetchInterval: 15000,
   });
   const { data: cookerOperations = [] } = useQuery({
     queryKey: ["global-cooker-runs"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("cooker_operations")
           .select("id, cooker_runs(id, started_at, ended_at, target_duration_seconds)")
-          .eq("status", "cooking")
-      ).data ?? [],
+          .eq("status", "cooking"),
+        "route",
+      ),
     refetchInterval: 15000,
   });
 

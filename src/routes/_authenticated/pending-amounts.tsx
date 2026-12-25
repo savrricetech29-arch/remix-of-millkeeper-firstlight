@@ -1,3 +1,4 @@
+import { failIfNotLoaded, loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/language";
 import { useState } from "react";
@@ -36,13 +37,14 @@ function PendingAmounts() {
   const { data: pendingBatches } = useQuery({
     queryKey: ["pending-batches"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("paddy_batches")
         .select(
           "*, paddy_intakes(truck_number, gross_weight_qtl, tare_weight_qtl, deduction_qtl, lot_number, purchase_rate_qtl, cancelled_at), procurements(id, purchase_rate, total_amount, payment_mode, supplier_id, suppliers(name))",
         )
         .eq("owner_type", "private")
         .order("created_at", { ascending: false });
+      failIfNotLoaded(error, "pending-amounts");
       return (data ?? []).filter((b: any) => {
         // A cancelled truck brought nothing, so nothing is owed for it.
         const trucks = Array.isArray(b.paddy_intakes) ? b.paddy_intakes : [];
@@ -56,14 +58,15 @@ function PendingAmounts() {
   const { data: pendingSales } = useQuery({
     queryKey: ["pending-sales"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("sales")
           .select("*, customers(name)")
           .eq("dispatch_type", "sale")
           .or("total_amount.is.null,total_amount.eq.0")
-          .order("created_at", { ascending: false })
-      ).data ?? [],
+          .order("created_at", { ascending: false }),
+        "pending-amounts",
+      ),
   });
 
   return (
@@ -131,12 +134,13 @@ function BatchAmountRow({ batch }: { batch: any }) {
       const ref = `Auto: procurement ${batch.batch_number}`;
       // Check by reference OR by batch_id (some payment flows attach batch_id)
       const cond = `reference.eq.${ref},batch_id.eq.${batch.id}`;
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("supplier_payments")
         .select("id, amount, batch_id, reference")
         .or(cond)
         .limit(1)
         .maybeSingle();
+      failIfNotLoaded(error, "pending-amounts");
       return data ?? null;
     },
   });

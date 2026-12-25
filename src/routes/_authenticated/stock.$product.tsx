@@ -1,3 +1,4 @@
+import { loadedRecord, loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -64,13 +65,14 @@ function StockHistory() {
   const { data: inv } = useQuery({
     queryKey: ["inv-one", product],
     queryFn: async () =>
-      (
+      loadedRecord(
         await supabase
           .from("inventory")
           .select("*")
           .eq("product", product as any)
-          .maybeSingle()
-      ).data,
+          .maybeSingle(),
+        "stock",
+      ),
   });
 
   const { data: rows = [], isLoading } = useQuery({
@@ -88,7 +90,7 @@ function StockHistory() {
           .select(
             "created_at, intake_date, net_quantity_qtl, truck_number, paddy_batches(id, batch_number, storage_choice)",
           );
-        (intakes.data ?? []).forEach((i: any) => {
+        loadedRows(intakes, "stock").forEach((i: any) => {
           if (i.paddy_batches?.storage_choice === "direct_production") return;
           push({
             sortDate: i.created_at || i.intake_date,
@@ -108,7 +110,7 @@ function StockHistory() {
           .select(
             "created_at, run_date, paddy_used_qtl, paddy_batches(id, batch_number, storage_choice)",
           );
-        (runs.data ?? []).forEach((r: any) => {
+        loadedRows(runs, "stock").forEach((r: any) => {
           if (r.paddy_batches?.storage_choice === "direct_production") return;
           if (+r.paddy_used_qtl > 0) {
             push({
@@ -130,7 +132,7 @@ function StockHistory() {
           const runs = await supabase
             .from("production_runs")
             .select(`created_at, run_date, ${key}, paddy_batches(id, batch_number)`);
-          (runs.data ?? []).forEach((r: any) => {
+          loadedRows(runs, "stock").forEach((r: any) => {
             const q = +r[key];
             if (q > 0) {
               push({
@@ -155,7 +157,7 @@ function StockHistory() {
           "id, created_at, sale_date, product, quantity_qtl, dispatch_type, batch_id, source_place_name, parties(name), customers(name), govt_agencies(name), paddy_batches(batch_number)",
         )
         .eq("product", product as any);
-      (sales.data ?? []).forEach((s: any) => {
+      loadedRows(sales, "stock").forEach((s: any) => {
         const party =
           s.parties?.name ||
           s.customers?.name ||

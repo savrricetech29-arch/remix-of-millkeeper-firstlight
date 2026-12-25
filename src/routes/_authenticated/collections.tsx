@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/language";
 import { useState } from "react";
@@ -72,18 +73,20 @@ function Collections() {
 
   const { data: parties } = useQuery({
     queryKey: ["parties"],
-    queryFn: async () => (await supabase.from("parties").select("*").order("name")).data ?? [],
+    queryFn: async () =>
+      loadedRows(await supabase.from("parties").select("*").order("name"), "collections"),
   });
   const { data: recent } = useQuery({
     queryKey: ["recent-collections"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("collections")
           .select("*, parties(name)")
           .order("created_at", { ascending: false })
-          .limit(10)
-      ).data ?? [],
+          .limit(10),
+        "collections",
+      ),
   });
 
   const selected = parties?.find((p: any) => p.id === form.party_id);

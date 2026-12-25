@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -50,36 +51,49 @@ function ReportsContent() {
 
   useEffect(() => {
     (async () => {
-      const { data: paddyIntakes } = await supabase
+      const { data: paddyIntakes, error: paddyIntakesError } = await supabase
         .from("paddy_intakes")
         .select("*")
         .order("intake_date", { ascending: false })
         .limit(500);
       setIntakes(paddyIntakes ?? []);
-      const { data: paddyBatches } = await supabase
+      const { data: paddyBatches, error: paddyBatchesError } = await supabase
         .from("paddy_batches")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(500);
       setBatches(paddyBatches ?? []);
-      const { data: prod } = await supabase
+      const { data: prod, error: prodError } = await supabase
         .from("production_runs")
         .select("*")
         .order("run_date", { ascending: false })
         .limit(500);
       setProduction(prod ?? []);
-      const { data: salesData } = await supabase
+      const { data: salesData, error: salesDataError } = await supabase
         .from("sales")
         .select("*")
         .order("sale_date", { ascending: false })
         .limit(500);
       setSales(salesData ?? []);
-      const { data: govtData } = await supabase
+      const { data: govtData, error: govtDataError } = await supabase
         .from("govt_obligations")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(500);
       setGovt(govtData ?? []);
+      const failed = [
+        paddyIntakesError,
+        paddyBatchesError,
+        prodError,
+        salesDataError,
+        govtDataError,
+      ].filter(Boolean);
+      if (failed.length) {
+        console.error("reports could not load a list:", failed);
+        toast.error("Some records could not be loaded. The lists shown may be incomplete.", {
+          id: "reports-load-failed",
+        });
+      }
     })();
   }, []);
 

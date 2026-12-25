@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/language";
 import { useState } from "react";
@@ -58,22 +59,24 @@ function Page() {
   const { data: pay } = useQuery({
     queryKey: ["batch-payables"],
     queryFn: async () =>
-      (
+      loadedRows(
         await (supabase as any)
           .from("batch_payables")
           .select("*")
-          .order("procurement_date", { ascending: false })
-      ).data ?? [],
+          .order("procurement_date", { ascending: false }),
+        "accountant-batches",
+      ),
   });
   const { data: recv } = useQuery({
     queryKey: ["batch-receivables"],
     queryFn: async () =>
-      (
+      loadedRows(
         await (supabase as any)
           .from("batch_receivables")
           .select("*")
-          .order("last_sale_date", { ascending: false })
-      ).data ?? [],
+          .order("last_sale_date", { ascending: false }),
+        "accountant-batches",
+      ),
   });
 
   const onlyDue = (rows: any[]) => rows.filter((r) => Number(r.outstanding) > 0.01);

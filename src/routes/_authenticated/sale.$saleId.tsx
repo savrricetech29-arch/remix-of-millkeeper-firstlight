@@ -1,3 +1,4 @@
+import { loadedRecord } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/language";
 import { useQuery } from "@tanstack/react-query";
@@ -26,15 +27,16 @@ function SaleDetail() {
   const { data: s, isLoading } = useQuery({
     queryKey: ["sale", saleId],
     queryFn: async () =>
-      (
+      loadedRecord(
         await supabase
           .from("sales")
           .select(
             "*, parties(name), customers(name), govt_agencies(name), paddy_batches(id, batch_number, owner_name, variety)",
           )
           .eq("id", saleId)
-          .maybeSingle()
-      ).data,
+          .maybeSingle(),
+        "sale",
+      ),
   });
 
   if (isLoading)

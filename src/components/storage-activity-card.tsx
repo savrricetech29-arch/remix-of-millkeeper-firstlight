@@ -1,3 +1,4 @@
+import { failIfNotLoaded, loadedRows } from "@/lib/loaded-rows";
 import { SiloCard, type SiloCardProps } from "@/components/silo-card";
 import { currentLoadRuns } from "@/lib/process-history";
 import {
@@ -25,7 +26,11 @@ export function StorageActivityCard(
           .order("started_at", { ascending: true }),
         supabase.from("storage_places").select("loaded_at").eq("id", props.id).maybeSingle(),
       ]);
-      return { rows: history.data ?? [], loadedAt: place.data?.loaded_at ?? null };
+      failIfNotLoaded(place.error, "storage-activity-card");
+      return {
+        rows: loadedRows(history, "storage-activity-card"),
+        loadedAt: place.data?.loaded_at ?? null,
+      };
     },
     refetchInterval: 3000,
   });

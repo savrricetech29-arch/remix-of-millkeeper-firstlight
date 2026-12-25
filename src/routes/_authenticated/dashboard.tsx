@@ -1,3 +1,4 @@
+import { loadedRecord, loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -84,13 +85,14 @@ function Dashboard() {
     queryKey: ["mill-settings"],
     enabled: requiresAuth,
     queryFn: async () =>
-      (
+      loadedRecord(
         await supabase
           .from("mill_settings" as any)
           .select("*")
           .eq("id", 1)
-          .maybeSingle()
-      ).data,
+          .maybeSingle(),
+        "dashboard",
+      ),
   });
   useEffect(() => {
     if (isOwner && settings && (settings as any).opening_balances_set === false)
@@ -111,7 +113,7 @@ function Dashboard() {
   const { data: inv } = useQuery({
     queryKey: ["inventory"],
     enabled: requiresAuth,
-    queryFn: async () => (await supabase.from("inventory").select("*")).data ?? [],
+    queryFn: async () => loadedRows(await supabase.from("inventory").select("*"), "dashboard"),
   });
   const { data: inventoryFallback } = useQuery({
     queryKey: ["stock-fallback"],
@@ -127,9 +129,9 @@ function Dashboard() {
         supabase.from("sales").select("product, quantity_qtl"),
       ]);
       return {
-        intakes: intakes.data ?? [],
-        runs: runs.data ?? [],
-        sales: sales.data ?? [],
+        intakes: loadedRows(intakes, "dashboard"),
+        runs: loadedRows(runs, "dashboard"),
+        sales: loadedRows(sales, "dashboard"),
       };
     },
   });
@@ -174,53 +176,62 @@ function Dashboard() {
     queryKey: ["prod-today", today],
     enabled: requiresAuth,
     queryFn: async () =>
-      (await supabase.from("production_runs").select("*").eq("run_date", today)).data ?? [],
+      loadedRows(
+        await supabase.from("production_runs").select("*").eq("run_date", today),
+        "dashboard",
+      ),
   });
   const { data: cash } = useQuery({
     queryKey: ["cash-movements"],
     enabled: showFinance && requiresAuth,
-    queryFn: async () => (await supabase.from("cash_movements").select("*")).data ?? [],
+    queryFn: async () => loadedRows(await supabase.from("cash_movements").select("*"), "dashboard"),
   });
   const { data: payables } = useQuery({
     queryKey: ["payables"],
     enabled: showFinance && requiresAuth,
-    queryFn: async () => (await supabase.from("suppliers").select("outstanding")).data ?? [],
+    queryFn: async () =>
+      loadedRows(await supabase.from("suppliers").select("outstanding"), "dashboard"),
   });
   const { data: receivables } = useQuery({
     queryKey: ["receivables"],
     enabled: showFinance && requiresAuth,
-    queryFn: async () => (await supabase.from("customers").select("outstanding")).data ?? [],
+    queryFn: async () =>
+      loadedRows(await supabase.from("customers").select("outstanding"), "dashboard"),
   });
   const { data: recentBatches } = useQuery({
     queryKey: ["recent-batches"],
     enabled: showBatchesCard && requiresAuth,
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("paddy_batches")
           .select("*")
           .order("created_at", { ascending: false })
-          .limit(5)
-      ).data ?? [],
+          .limit(5),
+        "dashboard",
+      ),
   });
   const { data: recentSales } = useQuery({
     queryKey: ["recent-sales"],
     enabled: showSalesCard && requiresAuth,
     queryFn: async () =>
-      (await supabase.from("sales").select("*").order("created_at", { ascending: false }).limit(5))
-        .data ?? [],
+      loadedRows(
+        await supabase.from("sales").select("*").order("created_at", { ascending: false }).limit(5),
+        "dashboard",
+      ),
   });
   const { data: recentPurchases } = useQuery({
     queryKey: ["recent-purchases"],
     enabled: showRecentPurchases && requiresAuth,
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("procurements")
           .select("*, suppliers(name), paddy_batches(batch_number)")
           .order("created_at", { ascending: false })
-          .limit(5)
-      ).data ?? [],
+          .limit(5),
+        "dashboard",
+      ),
   });
   const { data: recentTxns } = useQuery({
     queryKey: ["recent-txns"],
@@ -251,7 +262,7 @@ function Dashboard() {
           .limit(8),
       ]);
       const out: any[] = [];
-      (c.data ?? []).forEach((r: any) =>
+      loadedRows(c, "dashboard").forEach((r: any) =>
         out.push({
           id: "c" + r.id,
           date: r.receipt_date,
@@ -262,7 +273,7 @@ function Dashboard() {
           amount: +r.amount,
         }),
       );
-      (p.data ?? []).forEach((r: any) =>
+      loadedRows(p, "dashboard").forEach((r: any) =>
         out.push({
           id: "p" + r.id,
           date: r.payment_date,
@@ -273,7 +284,7 @@ function Dashboard() {
           amount: +r.amount,
         }),
       );
-      (e.data ?? []).forEach((r: any) =>
+      loadedRows(e, "dashboard").forEach((r: any) =>
         out.push({
           id: "e" + r.id,
           date: r.expense_date,
@@ -284,7 +295,7 @@ function Dashboard() {
           amount: +r.amount,
         }),
       );
-      (loans.data ?? []).forEach((r: any) =>
+      loadedRows(loans, "dashboard").forEach((r: any) =>
         out.push({
           id: "l" + r.id,
           date: r.loan_date,

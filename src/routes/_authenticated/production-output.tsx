@@ -1,3 +1,4 @@
+import { failIfNotLoaded, loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { defaultProcessKey } from "@/lib/processes";
 import { useProcesses } from "@/lib/use-processes";
@@ -122,15 +123,16 @@ function Page() {
   const { data: riceSilos } = useQuery({
     queryKey: ["storage-rice-silos"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("storage_places")
           .select(
             "id, name, quantity, capacity, activity_status, loading_qty_qtl, drying_qty, drying_status, unloading_qty, loading_started_at, loaded_at, drying_started_at, drying_completed_at",
           )
           .eq("type", "rice_silo")
-          .order("name")
-      ).data ?? [],
+          .order("name"),
+        "production-output",
+      ),
   });
 
   const riceSiloById = useMemo(
@@ -141,35 +143,38 @@ function Page() {
   const { data: runs } = useQuery({
     queryKey: ["runs-all"],
     queryFn: async () =>
-      ((
+      loadedRows(
         await supabase
           .from("production_runs")
           .select(
             "*, paddy_batches(batch_number, owner_name, variety, paddy_intakes(lot_number)), paddy_issued_for_production!paddy_issued_for_production_id(id, issue_name, issued_by_email, issued_at, issued_qty, process), rice_silo_id",
           )
           .order("created_at", { ascending: false })
-          .limit(50)
-      ).data ?? []) as RunRow[],
+          .limit(50),
+        "production-output",
+      ) as RunRow[],
   });
 
   // Fetch mill-issued batches (created via Issue to Mill) that still have remaining quantity
   const { data: millIssuedPending } = useQuery({
     queryKey: ["mill-issued-pending"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("paddy_issued_for_production")
         .select("*, paddy_batches(batch_number, owner_name, paddy_intakes(lot_number))")
         .ilike("issue_name", "MILL BATCH %")
         .gt("issued_qty", 0)
         .order("issued_at", { ascending: false });
+      failIfNotLoaded(error, "production-output");
       const rows = data ?? [];
       if (!rows.length) return [];
       // Exclude any mill-issued records that already have rice_batches created against them
       const ids = rows.map((r: any) => r.id).filter(Boolean);
-      const { data: rb } = await supabase
+      const { data: rb, error: rbError } = await supabase
         .from("rice_batches")
         .select("mill_issued_id")
         .in("mill_issued_id", ids);
+      failIfNotLoaded(rbError, "production-output");
       const haveRiceBatch = new Set(((rb ?? []) as any[]).map((r: any) => r.mill_issued_id));
       return rows.filter((r: any) => !haveRiceBatch.has(r.id));
     },
@@ -606,23 +611,25 @@ function RicePanel() {
   const { data: riceBatchesRaw } = useQuery({
     queryKey: ["rice-batches-all"],
     queryFn: async () =>
-      ((
+      loadedRows(
         await supabase
           .from("rice_batches")
           .select("*, mill_issued_id")
-          .order("created_at", { ascending: true })
-      ).data ?? []) as any[],
+          .order("created_at", { ascending: true }),
+        "production-output",
+      ) as any[],
   });
   const { data: riceSilos } = useQuery({
     queryKey: ["storage-rice-silos"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("storage_places")
           .select("id, name, quantity, capacity")
           .eq("type", "rice_silo")
-          .order("name")
-      ).data ?? [],
+          .order("name"),
+        "production-output",
+      ),
   });
 
   // Enrich rice batches with silo info
@@ -650,10 +657,11 @@ function RicePanel() {
         new Set((riceBatches ?? []).map((r: any) => r.mill_issued_id).filter(Boolean)),
       );
       if (ids.length === 0) return {};
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("paddy_issued_for_production")
         .select("id, process, issued_qty, paddy_batches(id, variety)")
         .in("id", ids);
+      failIfNotLoaded(error, "production-output");
       const map: Record<string, any> = {};
       (data ?? []).forEach((row: any) => (map[row.id] = row));
       return map;
@@ -780,13 +788,14 @@ function IssueToPolisherForm({
   const { data: finalRiceSilos } = useQuery({
     queryKey: ["storage-final-rice-silos"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("storage_places")
           .select("id, name, quantity, capacity")
           .eq("type", "final_rice_silo")
-          .order("name")
-      ).data ?? [],
+          .order("name"),
+        "production-output",
+      ),
   });
 
   const qtyNum = Number(inputQty || 0);
@@ -797,13 +806,14 @@ function IssueToPolisherForm({
   const { data: polishers } = useQuery({
     queryKey: ["storage-polishers"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("storage_places")
           .select("id, name, quantity")
           .eq("type", "polisher")
-          .order("name")
-      ).data ?? [],
+          .order("name"),
+        "production-output",
+      ),
   });
 
   const batchesInSelectedSilo = useMemo(() => {
@@ -1510,27 +1520,29 @@ function CompletePolishingBatchForm({
   const { data: activeBatches } = useQuery({
     queryKey: ["active-polishing-batches"],
     queryFn: async () =>
-      ((
+      loadedRows(
         await supabase
           .from("polishing_batches")
           .select(
             "id, batch_number, input_qty_qtl, status, polishing_batch_destinations(id, final_rice_silo_id, quantity_qtl, remaining_qty_qtl, sequence_no)",
           )
           .eq("status", "in_progress")
-          .order("created_at", { ascending: true })
-      ).data ?? []) as any[],
+          .order("created_at", { ascending: true }),
+        "production-output",
+      ) as any[],
   });
 
   const { data: finalRiceSilos } = useQuery({
     queryKey: ["storage-final-rice-silos"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("storage_places")
           .select("id, name, quantity, capacity")
           .eq("type", "final_rice_silo")
-          .order("name")
-      ).data ?? [],
+          .order("name"),
+        "production-output",
+      ),
   });
 
   const finalRiceSiloNameById = useMemo(
@@ -1921,11 +1933,12 @@ function PendingInputBatchEditor({
     queryKey: ["input-batch-timeline", paddyIssuedIds.join(",")],
     queryFn: async () => {
       if (!paddyIssuedIds.length) return [];
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("input_batch_timeline")
         .select("*")
         .in("paddy_issued_id", paddyIssuedIds)
         .order("created_at", { ascending: false });
+      failIfNotLoaded(error, "production-output");
       return data ?? [];
     },
   });
@@ -2302,11 +2315,12 @@ function RunEditor({
     queryKey: ["input-batch-timeline", (run.paddy_issued_for_production as any)?.id],
     queryFn: async () => {
       if (!(run.paddy_issued_for_production as any)?.id) return [];
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("input_batch_timeline")
         .select("*")
         .eq("paddy_issued_id", (run.paddy_issued_for_production as any)?.id)
         .order("created_at", { ascending: false });
+      failIfNotLoaded(error, "production-output");
       return data ?? [];
     },
   });

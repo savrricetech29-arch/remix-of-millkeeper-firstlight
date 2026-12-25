@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +31,8 @@ function Page() {
 
   const { data } = useQuery({
     queryKey: ["customers"],
-    queryFn: async () => (await supabase.from("customers").select("*").order("name")).data ?? [],
+    queryFn: async () =>
+      loadedRows(await supabase.from("customers").select("*").order("name"), "customers"),
   });
 
   // Filter by search

@@ -1,3 +1,4 @@
+import { failIfNotLoaded, loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
@@ -73,12 +74,13 @@ function Page() {
   const { data: paddyReceived } = useQuery({
     queryKey: ["govt-paddy-received"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("paddy_intakes")
         .select(
           "id, intake_date, net_quantity_qtl, truck_number, remarks, paddy_batches(owner_type, govt_agency_id, govt_agencies(name))",
         )
         .order("created_at", { ascending: false });
+      failIfNotLoaded(error, "govt-obligations");
       return (data ?? []).filter((item: any) => item.paddy_batches?.owner_type === "government");
     },
   });
@@ -86,9 +88,10 @@ function Page() {
   const { data: paddyTotals } = useQuery({
     queryKey: ["govt-paddy-totals"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("paddy_intakes")
         .select("net_quantity_qtl, paddy_batches(owner_type)");
+      failIfNotLoaded(error, "govt-obligations");
       const sum = (data ?? []).reduce((s: number, r: any) => {
         if (r.paddy_batches?.owner_type === "government") return s + (+r.net_quantity_qtl || 0);
         return s;
@@ -100,10 +103,11 @@ function Page() {
   const { data: riceTotals } = useQuery({
     queryKey: ["govt-rice-totals"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("sales")
         .select("quantity_qtl")
         .eq("dispatch_type", "government_return");
+      failIfNotLoaded(error, "govt-obligations");
       const sum = (data ?? []).reduce((s: number, r: any) => s + (+r.quantity_qtl || 0), 0);
       return { rice_returned_qtl: sum };
     },
@@ -112,15 +116,16 @@ function Page() {
   const { data: riceSent } = useQuery({
     queryKey: ["govt-rice-sent"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("sales")
           .select(
             "id, sale_date, quantity_qtl, truck_number, notes, total_amount, source_place_name, govt_agencies(name)",
           )
           .eq("dispatch_type", "government_return")
-          .order("created_at", { ascending: false })
-      ).data ?? [],
+          .order("created_at", { ascending: false }),
+        "govt-obligations",
+      ),
   });
 
   // Paddy received filtering, sorting and pagination

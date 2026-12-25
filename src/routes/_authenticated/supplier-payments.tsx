@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/language";
 import { useState } from "react";
@@ -50,19 +51,22 @@ function SupplierPayments() {
   const { data: suppliers } = useQuery({
     queryKey: ["suppliers"],
     queryFn: async () =>
-      (await supabase.from("suppliers").select("*").order("outstanding", { ascending: false }))
-        .data ?? [],
+      loadedRows(
+        await supabase.from("suppliers").select("*").order("outstanding", { ascending: false }),
+        "supplier-payments",
+      ),
   });
   const { data: recent } = useQuery({
     queryKey: ["recent-supplier-payments"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("supplier_payments")
           .select("*, suppliers(name)")
           .order("created_at", { ascending: false })
-          .limit(10)
-      ).data ?? [],
+          .limit(10),
+        "supplier-payments",
+      ),
   });
 
   const selected = suppliers?.find((s: any) => s.id === form.supplier_id);

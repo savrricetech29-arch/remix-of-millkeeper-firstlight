@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useLanguage } from "@/lib/language";
 import { useQuery } from "@tanstack/react-query";
@@ -60,7 +61,7 @@ function TransactionsPage() {
           ),
       ]);
       const out: Row[] = [];
-      (coll.data ?? []).forEach((r: any) =>
+      loadedRows(coll, "transactions").forEach((r: any) =>
         out.push({
           date: r.created_at ?? r.receipt_date,
           kind: "in",
@@ -71,7 +72,7 @@ function TransactionsPage() {
           amount: +r.amount,
         }),
       );
-      (pay.data ?? []).forEach((r: any) =>
+      loadedRows(pay, "transactions").forEach((r: any) =>
         out.push({
           date: r.created_at ?? r.payment_date,
           kind: "out",
@@ -82,7 +83,7 @@ function TransactionsPage() {
           amount: +r.amount,
         }),
       );
-      (exp.data ?? []).forEach((r: any) =>
+      loadedRows(exp, "transactions").forEach((r: any) =>
         out.push({
           date: r.created_at ?? r.expense_date,
           kind: "out",
@@ -93,7 +94,7 @@ function TransactionsPage() {
           amount: +r.amount,
         }),
       );
-      (loans.data ?? []).forEach((r: any) =>
+      loadedRows(loans, "transactions").forEach((r: any) =>
         out.push({
           date: r.created_at ?? r.loan_date,
           kind: r.party_type === "borrower" ? "in" : "out",

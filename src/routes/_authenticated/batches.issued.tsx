@@ -1,3 +1,4 @@
+import { failIfNotLoaded } from "@/lib/loaded-rows";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { processKey } from "@/lib/processes";
 import { useProcesses } from "@/lib/use-processes";
@@ -47,12 +48,13 @@ function IssuedBatchesPage() {
   const { data: issuedBatches } = useQuery({
     queryKey: ["issued-batches-page"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("paddy_issued_for_production")
         .select(
           "*, paddy_batches(id, batch_number, owner_name, owner_type, paddy_intakes(lot_number)), production_runs!paddy_issued_for_production_id(created_at)",
         )
         .order("issued_at", { ascending: false });
+      failIfNotLoaded(error, "batches");
       return data ?? [];
     },
   });

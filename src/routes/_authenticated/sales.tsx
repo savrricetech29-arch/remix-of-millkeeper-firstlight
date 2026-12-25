@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   findPartyByName,
@@ -108,7 +109,8 @@ function Sales() {
   }, [pendingLoads]);
   const { data: parties } = useQuery<any[]>({
     queryKey: ["parties"],
-    queryFn: async () => (await supabaseAny.from("parties").select("*").order("name")).data ?? [],
+    queryFn: async () =>
+      loadedRows(await supabaseAny.from("parties").select("*").order("name"), "sales"),
   });
   const { data: truckOwners } = useQuery<any[]>({
     queryKey: ["truck-owners"],
@@ -126,7 +128,7 @@ function Sales() {
   const { data: agencies } = useQuery({
     queryKey: ["govt-agencies"],
     queryFn: async () =>
-      (await supabaseAny.from("govt_agencies").select("*").order("name")).data ?? [],
+      loadedRows(await supabaseAny.from("govt_agencies").select("*").order("name"), "sales"),
   });
   // Rice can be loaded from wherever it is kept; Settings picks which places are offered.
   const salesPick = usePlacePick("sales");

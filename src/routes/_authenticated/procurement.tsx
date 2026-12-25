@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -61,24 +62,26 @@ function Procurement() {
           .order("created_at", { ascending: false }),
         supabase.from("procurements").select("batch_id"),
       ]);
-      const linked = new Set((p.data ?? []).map((x: any) => x.batch_id));
-      return (b.data ?? []).filter((x: any) => !linked.has(x.id));
+      const linked = new Set(loadedRows(p, "procurement").map((x: any) => x.batch_id));
+      return loadedRows(b, "procurement").filter((x: any) => !linked.has(x.id));
     },
   });
   const { data: suppliers } = useQuery({
     queryKey: ["suppliers"],
-    queryFn: async () => (await supabase.from("suppliers").select("*").order("name")).data ?? [],
+    queryFn: async () =>
+      loadedRows(await supabase.from("suppliers").select("*").order("name"), "procurement"),
   });
   const { data: recent } = useQuery({
     queryKey: ["recent-procurements"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("procurements")
           .select("*, suppliers(name), paddy_batches(batch_number, net_quantity_qtl)")
           .order("created_at", { ascending: false })
-          .limit(10)
-      ).data ?? [],
+          .limit(10),
+        "procurement",
+      ),
   });
 
   const selectedBatch = useMemo(

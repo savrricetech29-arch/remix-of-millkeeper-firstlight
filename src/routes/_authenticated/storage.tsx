@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,12 +38,13 @@ function Storage() {
   const { data: storagePlaces } = useQuery({
     queryKey: ["storage-places"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("storage_places")
           .select("id, type, name, quantity, capacity, created_at")
-          .order("created_at", { ascending: false })
-      ).data ?? [],
+          .order("created_at", { ascending: false }),
+        "storage",
+      ),
   });
 
   const formatStorageType = (value: string) => {

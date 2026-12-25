@@ -1,3 +1,4 @@
+import { loadedRows } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { defaultProcessKey, processOptions } from "@/lib/processes";
 import { useProcesses } from "@/lib/use-processes";
@@ -92,14 +93,15 @@ function Page() {
   const { data } = useQuery({
     queryKey: ["batches"],
     queryFn: async () =>
-      (
+      loadedRows(
         await supabase
           .from("paddy_batches")
           .select(
             "*, paddy_intakes(deduction_qtl, lot_number, unload_started_at, unload_completed_at, cancelled_at)",
           )
-          .order("created_at", { ascending: false })
-      ).data ?? [],
+          .order("created_at", { ascending: false }),
+        "batches",
+      ),
   });
 
   // Only reads the next name; the number is taken when the issue is saved.

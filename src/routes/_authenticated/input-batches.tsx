@@ -1,3 +1,4 @@
+import { failIfNotLoaded } from "@/lib/loaded-rows";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { processKey, processLabel, processOptions } from "@/lib/processes";
 import { useProcesses } from "@/lib/use-processes";
@@ -113,7 +114,7 @@ function InputBatchesPage() {
   const { data: managerIssued } = useQuery({
     queryKey: ["input-batches-issued-manager"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("paddy_issued_for_production")
         .select(
           "*, paddy_batches(id, batch_number, owner_name, owner_type, paddy_intakes(lot_number)), production_runs!paddy_issued_for_production_id(id, created_at)",
@@ -121,6 +122,7 @@ function InputBatchesPage() {
         .or("is_deleted.eq.false,is_deleted.is.null")
         .not("issue_name", "ilike", "MILL BATCH %")
         .order("issued_at", { ascending: false });
+      failIfNotLoaded(error, "input-batches");
       return data ?? [];
     },
   });
@@ -128,13 +130,14 @@ function InputBatchesPage() {
   const { data: deletedManagerIssued } = useQuery({
     queryKey: ["input-batches-issued-manager-deleted"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("paddy_issued_for_production_delete_actions")
         .select(
           "*, paddy_issued_for_production(*, paddy_batches(id, batch_number, owner_name, owner_type, paddy_intakes(lot_number)), production_runs!paddy_issued_for_production_id(id, created_at))",
         )
         .in("action", ["delete_without_restore", "delete_and_restore_paddy"])
         .order("deleted_at", { ascending: false });
+      failIfNotLoaded(error, "input-batches");
       const rows = data ?? [];
       const latestByIssue = new Map<string, any>();
       rows.forEach((row: any) => {
@@ -156,12 +159,13 @@ function InputBatchesPage() {
   const { data: productionRuns } = useQuery({
     queryKey: ["input-batches-issued-production"],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("production_runs")
         .select(
           "*, paddy_issued_for_production!paddy_issued_for_production_id(id, issue_name, issued_at, issued_qty, process), paddy_batches(batch_number, owner_name, paddy_intakes(lot_number))",
         )
         .order("created_at", { ascending: false });
+      failIfNotLoaded(error, "input-batches");
       return data ?? [];
     },
   });

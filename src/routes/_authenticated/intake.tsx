@@ -844,7 +844,7 @@ function Intake() {
         .not("variety", "is", null)
         .order("created_at", { ascending: false })
         .limit(1000);
-      return distinctVarieties((res.data ?? []).map((row: any) => row.variety));
+      return distinctVarieties(loadedRows(res).map((row: any) => row.variety));
     },
   });
 

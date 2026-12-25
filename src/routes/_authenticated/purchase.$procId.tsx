@@ -1,3 +1,4 @@
+import { loadedRecord } from "@/lib/loaded-rows";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/db";
@@ -24,15 +25,16 @@ function PurchaseDetail() {
   const { data: p, isLoading } = useQuery({
     queryKey: ["proc", procId],
     queryFn: async () =>
-      (
+      loadedRecord(
         await supabase
           .from("procurements")
           .select(
             "*, suppliers(name), paddy_batches(id, batch_number, owner_name, variety, net_quantity_qtl)",
           )
           .eq("id", procId)
-          .maybeSingle()
-      ).data,
+          .maybeSingle(),
+        "purchase",
+      ),
   });
 
   if (isLoading)
