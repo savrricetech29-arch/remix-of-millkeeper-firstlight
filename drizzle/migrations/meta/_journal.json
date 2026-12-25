@@ -1,5 +1,41 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798200921887,
+      "tag": "0000_mill_schema_01a",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798200945055,
+      "tag": "0001_mill_schema_02_b",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798200974997,
+      "tag": "0002_mill_schema_03_c",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798201003965,
+      "tag": "0003_mill_schema_04_d",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798201032198,
+      "tag": "0004_mill_schema_05_e",
+      "breakpoints": true
+    }
+  ]
 }
