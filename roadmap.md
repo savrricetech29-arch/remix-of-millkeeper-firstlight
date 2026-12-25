@@ -201,3 +201,11 @@ Checked by clicking in the preview on 25 Dec 2026: silo over-issue blocked, Silo
 - Tried in a database run that was undone: a Cooker unload into a place without room is refused, a place holding grain keeps its labels, godown details stay with their unload, cancel removes them, Transfer Complete stores the lot.
 - [ ] Not tried: Dryer unload start/cancel and the issue into a machine with the new functions; nothing clicked in the app (no account in this copy).
 
+
+## Database brought in line with the original project (25 Dec 2026)
+
+- [x] Every database function and trigger was compared with the export of the original project (194 functions, 76 triggers). The 28 functions that differed are applied from that export (`sql/56_functions_from_source_export.sql`), the government obligation trigger has its "only when changed" condition, and four old unused versions are removed (`start_cooking` with one argument, `cancel_pending_issue_to_dryer`, the old `land_intake_in_place` and `start_direct_to_plant_unload`).
+- Kept as they are here because they are newer: `assert_transfer_allowed`, `cancel_mill_batch`, `complete_cooking`, `guard_cooker_destination_metadata`, `sync_completed_dryer_unload_metadata`, `sync_cooker_issue_destination_activity`, and the Settings check inside `create_clean_issue_holding`, `start_unload_batch`, `start_unload_cooker`, `start_direct_to_plant_unload`. After the change these are the only differences left.
+- Tried in a database run that was undone: a Direct to Plant truck starts with its lot number and completes; cancelling a second truck gives back only its own reserved room; a cancelled truck can be neither started nor completed.
+- [ ] Not tried: Transfer Complete with adjustments, the Mill transfer, a rice sale against reserved stock; nothing clicked in the app.
+- [ ] `src/lib/processes.ts` still has "raw rice" as a fallback process name.

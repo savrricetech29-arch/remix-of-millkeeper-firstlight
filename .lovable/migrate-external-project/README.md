@@ -11,6 +11,7 @@ Every database change made in this project is saved here as SQL. The live databa
 7. `sql/55_connect_govt_obligation_sync.sql` (trigger `trg_batch_oblig_sync`)
 8. `sql/53_allowed_destinations_and_cancel_mill_batch.sql`
 9. `sql/54_silos_plant_functions_from_source.sql` (same file as `drizzle/migrations/0000_silos_plant_functions_from_source.sql`)
+10. `sql/56_functions_from_source_export.sql` (same file as `drizzle/migrations/0001_functions_from_source_export.sql`; it replaces the trigger from `sql/55`)
 
 The other files under `sql/` are the original project's SQL kept for reference; they are already contained in the files above and are not run again.
 

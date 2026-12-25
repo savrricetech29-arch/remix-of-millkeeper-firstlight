@@ -5181,10 +5181,6 @@ export type Database = {
         Args: { p_intake_id: string; p_reason?: string }
         Returns: undefined
       }
-      cancel_pending_issue_to_dryer: {
-        Args: { p_drying_session_id: string }
-        Returns: Json
-      }
       cancel_silo_loading: {
         Args: { p_expected_issue_id?: string; p_place_id: string }
         Returns: number
@@ -5466,6 +5462,7 @@ export type Database = {
           p_place_id: string
           p_process: string
           p_qty: number
+          p_reserved?: number
           p_variety: string
         }
         Returns: undefined
@@ -5707,16 +5704,14 @@ export type Database = {
         }
         Returns: boolean
       }
-      start_cooking:
-        | { Args: { p_cooker_operation_id: string }; Returns: boolean }
-        | {
-            Args: {
-              p_cooker_operation_id: string
-              p_process_done?: string
-              p_target_duration_seconds?: number
-            }
-            Returns: string
-          }
+      start_cooking: {
+        Args: {
+          p_cooker_operation_id: string
+          p_process_done?: string
+          p_target_duration_seconds?: number
+        }
+        Returns: string
+      }
       start_cooking_load: {
         Args: {
           p_cooker_id: string
@@ -5729,6 +5724,7 @@ export type Database = {
         Args: {
           p_batti_id?: string
           p_intake_id: string
+          p_lot_number?: string
           p_place_ids: string[]
           p_process?: string
         }
