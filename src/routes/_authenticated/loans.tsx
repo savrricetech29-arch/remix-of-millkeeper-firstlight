@@ -326,12 +326,13 @@ function Loans() {
         const trimmedName = customerName.trim();
         if (!trimmedName) throw new Error("Loan party name is required to record the receipt.");
 
-        const { data: existingCustomer } = await supabase
+        const { data: existingCustomer, error: customerLookupError } = await supabase
           .from("customers")
           .select("id")
           .ilike("name", trimmedName)
           .limit(1)
-          .single();
+          .maybeSingle();
+        if (customerLookupError) throw customerLookupError;
         let customerId = existingCustomer?.id;
         if (!customerId) {
           const { data: createdCustomer, error: createError } = await supabase

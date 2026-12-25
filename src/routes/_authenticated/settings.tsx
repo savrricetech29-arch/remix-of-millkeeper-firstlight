@@ -708,28 +708,6 @@ function ProcessesCard() {
         | { kind: "change"; changes: Array<{ key: string; change: ProcessChange }> }
         | { kind: "delete"; key: string },
     ) => {
-      // Until the mill has saved a list of its own, the screen shows the built-in one.
-      // Save that list first, so the change has something to apply to and the other
-      // processes stay.
-      const { data: stored, error: readFailure } = await supabase
-        .from("mill_processes")
-        .select("process_key");
-      if (readFailure) throw readFailure;
-      if ((stored ?? []).length === 0) {
-        const { error: seedFailure } = await supabase.from("mill_processes").insert(
-          processes.map((process) => ({
-            process_key: process.key,
-            name: process.name,
-            sort_order: process.sortOrder,
-            is_active: process.active,
-            aliases: process.aliases,
-            route: process.route,
-            route_times: process.routeTimes,
-            first_dry_optional: process.firstDryOptional,
-          })),
-        );
-        if (seedFailure) throw seedFailure;
-      }
       if (action.kind === "delete") {
         const { data: removed, error: failure } = await supabase
           .from("mill_processes")

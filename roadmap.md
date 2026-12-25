@@ -190,7 +190,7 @@ Checked by clicking in the preview on 25 Dec 2026: silo over-issue blocked, Silo
 - [x] Cancel on an issue to the Mill (Mill → Going to mill) until its rice is stored: the grain goes back into the Mill paddy silo and the Mill Batch, its analysis and its records are removed; the MB number is not reused. Tried in a database run that was undone, including the refusals (already cancelled, already stored, silo has no room left).
 - [x] Failed list reads say "Some records could not be loaded" instead of showing an empty list: Mill, Production Output, Sales, Dashboard, the accounts screens, Reports, Users, Storage, Inventory, Batches (test: `src/test/loaded-rows.test.ts`).
 - [ ] Not clicked in the app: the Mill Cancel button and a refused unload, issue or Direct to Plant truck — this copy has no account, places or stock.
-- [ ] Lookups made while saving a payment or loan (Pending Amounts, Loans) still ignore a failed read.
+- [x] Lookups made while saving a payment or loan (Pending Amounts, Loans) stop the save when the read fails. Same pattern still open outside accounts: Mill (`mill.tsx:260`) and Production Output batch names (`production-output.tsx:1984`).
 - [x] "Cancelling…", "cancelled" and "Failed to cancel the issue" have Telugu wording.
 - This copy's database change files were removed when the project was remixed; the database itself has every change.
 
@@ -208,4 +208,4 @@ Checked by clicking in the preview on 25 Dec 2026: silo over-issue blocked, Silo
 - Kept as they are here because they are newer: `assert_transfer_allowed`, `cancel_mill_batch`, `complete_cooking`, `guard_cooker_destination_metadata`, `sync_completed_dryer_unload_metadata`, `sync_cooker_issue_destination_activity`, and the Settings check inside `create_clean_issue_holding`, `start_unload_batch`, `start_unload_cooker`, `start_direct_to_plant_unload`. After the change these are the only differences left.
 - Tried in a database run that was undone: a Direct to Plant truck starts with its lot number and completes; cancelling a second truck gives back only its own reserved room; a cancelled truck can be neither started nor completed.
 - [ ] Not tried: Transfer Complete with adjustments, the Mill transfer, a rice sale against reserved stock; nothing clicked in the app.
-- [ ] `src/lib/processes.ts` still has "raw rice" as a fallback process name.
+- [x] No process name is built into the screens; the five starting processes are rows in `mill_processes` (`sql/57_starting_processes.sql`).

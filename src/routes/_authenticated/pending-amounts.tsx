@@ -199,11 +199,13 @@ function BatchAmountRow({ batch }: { batch: any }) {
       } else {
         let sid = supplierId;
         if (!sid) {
-          const { data: ex } = await supabase
+          const { data: ex, error: lookupError } = await supabase
             .from("suppliers")
             .select("id")
             .eq("name", batch.owner_name)
+            .limit(1)
             .maybeSingle();
+          if (lookupError) throw lookupError;
           sid = ex?.id || "";
           if (!sid) {
             const { data: ns, error: se } = await supabase
@@ -258,12 +260,13 @@ function BatchAmountRow({ batch }: { batch: any }) {
         ) {
           const supId = supplierId || existing.supplier_id;
           const ref = `Auto: procurement ${batch.batch_number}`;
-          const { data: existingPay } = await supabase
+          const { data: existingPay, error: payLookupError } = await supabase
             .from("supplier_payments")
             .select("id")
             .eq("reference", ref)
             .limit(1)
             .maybeSingle();
+          if (payLookupError) throw payLookupError;
           if (!existingPay) {
             const { error: spErr } = await supabase.from("supplier_payments").insert({
               payment_date: new Date().toISOString().slice(0, 10),
@@ -279,11 +282,13 @@ function BatchAmountRow({ batch }: { batch: any }) {
       } else {
         let sid = supplierId;
         if (!sid) {
-          const { data: ex } = await supabase
+          const { data: ex, error: lookupError } = await supabase
             .from("suppliers")
             .select("id")
             .eq("name", batch.owner_name)
+            .limit(1)
             .maybeSingle();
+          if (lookupError) throw lookupError;
           sid = ex?.id || "";
           if (!sid) {
             const { data: ns, error: se } = await supabase
@@ -307,12 +312,13 @@ function BatchAmountRow({ batch }: { batch: any }) {
         // Auto-record supplier payment for cash/bank, but avoid duplicate inserts
         if (paymentMode === "cash" || paymentMode === "bank") {
           const ref = `Auto: procurement ${batch.batch_number}`;
-          const { data: existingPay } = await supabase
+          const { data: existingPay, error: payLookupError } = await supabase
             .from("supplier_payments")
             .select("id")
             .eq("reference", ref)
             .limit(1)
             .maybeSingle();
+          if (payLookupError) throw payLookupError;
           if (!existingPay) {
             const { error: spErr } = await supabase.from("supplier_payments").insert({
               payment_date: new Date().toISOString().slice(0, 10),
@@ -540,11 +546,12 @@ function SaleAmountRow({ sale }: { sale: any }) {
       if (updateError) throw updateError;
 
       // Ensure customer outstanding correctly reflects this sale
-      const { data: cust } = await supabase
+      const { data: cust, error: custLookupError } = await supabase
         .from("customers")
         .select("outstanding")
         .eq("id", receiptCustomerId)
-        .single();
+        .maybeSingle();
+      if (custLookupError) throw custLookupError;
       const outstanding = +cust?.outstanding || 0;
       const { error: custUpdateError } = await supabase
         .from("customers")
@@ -555,11 +562,13 @@ function SaleAmountRow({ sale }: { sale: any }) {
       // For cash/bank/upi/cheque sales, record the receipt so it flows into collections and cashbook/bankbook
       if (paymentMode !== "credit") {
         const reference = `Auto: sale ${sale.id}`;
-        const { data: existingCollection } = await supabase
+        const { data: existingCollection, error: collLookupError } = await supabase
           .from("collections")
           .select("id")
           .eq("reference", reference)
+          .limit(1)
           .maybeSingle();
+        if (collLookupError) throw collLookupError;
         if (!existingCollection) {
           const { error: collError } = await supabase.from("collections").insert({
             receipt_date: new Date().toISOString().slice(0, 10),

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  DEFAULT_PROCESSES,
   addProcess,
   canSwitchOff,
   deleteProcess,
@@ -20,8 +19,19 @@ import {
   setProcesses,
 } from "@/lib/processes";
 import { sentenceCaseProcess } from "@/lib/format";
+import { STARTING_PROCESSES as DEFAULT_PROCESSES } from "./starting-processes";
 
 afterEach(() => setProcesses(DEFAULT_PROCESSES));
+
+describe("no saved processes", () => {
+  it("names no process of its own when the mill has none", () => {
+    setProcesses([]);
+    expect(defaultProcessKey()).toBe("");
+    expect(processKey("")).toBe("");
+    expect(processOptions()).toEqual([]);
+    expect(processLabel("")).toBe("—");
+  });
+});
 
 describe("mill processes", () => {
   it("keeps existing records working with the starting list", () => {

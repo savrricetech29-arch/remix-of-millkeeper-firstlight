@@ -56,59 +56,6 @@ export const STEP_EQUIPMENT: Record<ProcessStep, string> = {
 export const PROCESS_LIMIT = 12;
 export const PROCESS_NAME_MAX = 30;
 
-export const DEFAULT_PROCESSES: MillProcess[] = [
-  {
-    key: "raw rice",
-    name: "Raw rice",
-    sortOrder: 1,
-    active: true,
-    aliases: ["raw"],
-    route: [],
-    routeTimes: [],
-    firstDryOptional: false,
-  },
-  {
-    key: "steam rice",
-    name: "Steam rice",
-    sortOrder: 2,
-    active: true,
-    aliases: ["steam"],
-    route: [],
-    routeTimes: [],
-    firstDryOptional: false,
-  },
-  {
-    key: "boiled",
-    name: "Boiled",
-    sortOrder: 3,
-    active: true,
-    aliases: ["full boiled"],
-    route: [],
-    routeTimes: [],
-    firstDryOptional: false,
-  },
-  {
-    key: "half boiled",
-    name: "Half boiled",
-    sortOrder: 4,
-    active: true,
-    aliases: [],
-    route: [],
-    routeTimes: [],
-    firstDryOptional: false,
-  },
-  {
-    key: "double boiled",
-    name: "Double boiled",
-    sortOrder: 5,
-    active: true,
-    aliases: [],
-    route: [],
-    routeTimes: [],
-    firstDryOptional: false,
-  },
-];
-
 /** "Half-Boiled", "half_boiled" and " half  boiled " are the same text. */
 export function processToken(value: unknown): string {
   return String(value ?? "")
@@ -148,11 +95,15 @@ export function findProcess(list: MillProcess[], value: unknown): MillProcess | 
   return index.get(token) ?? index.get(compact(token)) ?? null;
 }
 
-let current = { list: sortProcesses(DEFAULT_PROCESSES), index: buildIndex(DEFAULT_PROCESSES) };
+// Empty until the saved list loads: no process name is built into the screens.
+let current: { list: MillProcess[]; index: Map<string, MillProcess> } = {
+  list: [],
+  index: new Map(),
+};
 
 /** Replaces the list every screen reads; called when the saved list loads or changes. */
 export function setProcesses(list: MillProcess[]): void {
-  const sorted = sortProcesses(list.length > 0 ? list : DEFAULT_PROCESSES);
+  const sorted = sortProcesses(list);
   current = { list: sorted, index: buildIndex(sorted) };
 }
 
@@ -172,9 +123,12 @@ export function processOptions(
   return activeProcesses(list).map((process) => ({ value: process.key, label: process.name }));
 }
 
-/** The process used when a record does not say which one: the first in the list. */
+/**
+ * The process used when a record does not say which one: the first in the list,
+ * or "" when the mill has no process yet.
+ */
 export function defaultProcessKey(list: MillProcess[] = current.list): string {
-  return activeProcesses(list)[0]?.key ?? "raw rice";
+  return activeProcesses(list)[0]?.key ?? "";
 }
 
 /**
@@ -575,5 +529,5 @@ export function processesFromRows(rows: ProcessRow[] | null | undefined): MillPr
       firstDryOptional: row.first_dry_optional === true,
     };
   });
-  return sortProcesses(list.length > 0 ? list : DEFAULT_PROCESSES);
+  return sortProcesses(list);
 }

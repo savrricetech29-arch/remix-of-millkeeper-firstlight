@@ -18,3 +18,10 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// Tests run as a mill that has saved the starting list of processes.
+import { beforeEach } from "vitest";
+import { setProcesses } from "@/lib/processes";
+import { STARTING_PROCESSES } from "./starting-processes";
+
+beforeEach(() => setProcesses(STARTING_PROCESSES));
