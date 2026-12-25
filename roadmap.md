@@ -5,7 +5,7 @@
 Copied unchanged from the GitHub repository narsingk020/remix-of-millkeeper-firstlight, with a new, empty database built from the SQL in the repository.
 
 - [x] Missing database pieces — added on 25 Dec 2026 from the SQL the owner exported from the original database (10 functions, updated batch history / godown arrival functions, and the columns `workflow_id`, `workflow_type` on `godown_arrival_plans`). Not yet taken through the screens with a signed-in account.
-- [ ] `sync_govt_obligation_for_batch` came in with the owner's SQL but nothing runs it here: the export did not include the trigger that calls it, so a government batch's obligation is still created only when the batch is first saved (`trg_batch_oblig`). Waits on the trigger definition from the original database.
+- [x] `sync_govt_obligation_for_batch` is connected (25 Dec 2026): it runs when a batch's weighed quantity, agency or owner type is changed (`trg_batch_oblig_sync`). The original trigger definition was never sent, so the name and the columns it watches are rebuilt from what the function does; not tried on a real government batch.
 - [ ] Create the real Owner account on the sign-in page (first visit).
 
 ## Set up in this project (24 Dec 2026)
