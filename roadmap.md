@@ -1,5 +1,12 @@
 # Roadmap
 
+## Copied into this project (25 Dec 2026)
+
+Copied unchanged from the GitHub repository narsingk020/remix-of-millkeeper-firstlight, with a new, empty database built from the SQL in the repository.
+
+- [ ] Missing database pieces — the repository does not contain the SQL for these, so they could not be created here; waits on the owner supplying them (or access to the original project): functions `issue_truck_to_unload`, `start_stored_unload` (Intake), `cancel_issue_holding` (Issue to Dryer / Cooker), `storage_place_reserved`, `take_stock_out_of_storage` (Silos), `default_process_key`, `release_place_loading`, `batch_history_stage_node`, `batch_lineage_node`, `batch_process_node`, and the columns `workflow_id`, `workflow_type` on `godown_arrival_plans`.
+- [ ] Create the real Owner account on the sign-in page (first visit).
+
 ## Set up in this project (24 Dec 2026)
 
 Copied from the GitHub repository testsnacklery123/remix-of-mill-control with a new, empty database. Sign-in is a username and password, as in 3-mill-control-room: the first visit creates the Owner account, and the Owner creates everyone else on Users & Roles.

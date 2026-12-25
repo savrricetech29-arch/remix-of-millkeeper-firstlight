@@ -1523,6 +1523,7 @@ export type Database = {
         Row: {
           cooked_plant_batch_id: string | null
           created_at: string
+          destination_place_id: string | null
           dried_plant_batch_id: string | null
           dryer_id: string | null
           dryer_selection_order: number | null
@@ -1538,6 +1539,7 @@ export type Database = {
           rice_stage: string | null
           sale_id: string | null
           silo_selection_order: number | null
+          source_place_id: string | null
           status: string
           unload_silo_id: string | null
           unloaded_at: string | null
@@ -1547,6 +1549,7 @@ export type Database = {
         Insert: {
           cooked_plant_batch_id?: string | null
           created_at?: string
+          destination_place_id?: string | null
           dried_plant_batch_id?: string | null
           dryer_id?: string | null
           dryer_selection_order?: number | null
@@ -1562,6 +1565,7 @@ export type Database = {
           rice_stage?: string | null
           sale_id?: string | null
           silo_selection_order?: number | null
+          source_place_id?: string | null
           status?: string
           unload_silo_id?: string | null
           unloaded_at?: string | null
@@ -1570,6 +1574,7 @@ export type Database = {
         Update: {
           cooked_plant_batch_id?: string | null
           created_at?: string
+          destination_place_id?: string | null
           dried_plant_batch_id?: string | null
           dryer_id?: string | null
           dryer_selection_order?: number | null
@@ -1585,6 +1590,7 @@ export type Database = {
           rice_stage?: string | null
           sale_id?: string | null
           silo_selection_order?: number | null
+          source_place_id?: string | null
           status?: string
           unload_silo_id?: string | null
           unloaded_at?: string | null
@@ -1596,6 +1602,13 @@ export type Database = {
             columns: ["cooked_plant_batch_id"]
             isOneToOne: false
             referencedRelation: "cooked_plant_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "drying_events_destination_place_id_fkey"
+            columns: ["destination_place_id"]
+            isOneToOne: false
+            referencedRelation: "storage_places"
             referencedColumns: ["id"]
           },
           {
@@ -1638,6 +1651,13 @@ export type Database = {
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "drying_events_source_place_id_fkey"
+            columns: ["source_place_id"]
+            isOneToOne: false
+            referencedRelation: "storage_places"
             referencedColumns: ["id"]
           },
           {
@@ -1721,14 +1741,173 @@ export type Database = {
           },
         ]
       }
+      godown_arrival_plans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          godown_id: string
+          id: string
+          lot_number: string
+          paddy_batch_id: string | null
+          product: Database["public"]["Enums"]["product_type"]
+          quantity: number
+          source: string
+          variety: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          godown_id: string
+          id?: string
+          lot_number: string
+          paddy_batch_id?: string | null
+          product: Database["public"]["Enums"]["product_type"]
+          quantity?: number
+          source?: string
+          variety?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          godown_id?: string
+          id?: string
+          lot_number?: string
+          paddy_batch_id?: string | null
+          product?: Database["public"]["Enums"]["product_type"]
+          quantity?: number
+          source?: string
+          variety?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "godown_arrival_plans_godown_id_fkey"
+            columns: ["godown_id"]
+            isOneToOne: false
+            referencedRelation: "storage_places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "godown_arrival_plans_paddy_batch_id_fkey"
+            columns: ["paddy_batch_id"]
+            isOneToOne: false
+            referencedRelation: "batch_payables"
+            referencedColumns: ["batch_id"]
+          },
+          {
+            foreignKeyName: "godown_arrival_plans_paddy_batch_id_fkey"
+            columns: ["paddy_batch_id"]
+            isOneToOne: false
+            referencedRelation: "batch_receivables"
+            referencedColumns: ["batch_id"]
+          },
+          {
+            foreignKeyName: "godown_arrival_plans_paddy_batch_id_fkey"
+            columns: ["paddy_batch_id"]
+            isOneToOne: false
+            referencedRelation: "paddy_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      godown_batch_counters: {
+        Row: {
+          last_number: number
+          product: Database["public"]["Enums"]["product_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          last_number?: number
+          product: Database["public"]["Enums"]["product_type"]
+        }
+        Update: {
+          last_number?: number
+          product?: Database["public"]["Enums"]["product_type"]
+        }
+        Relationships: []
+      }
+      godown_batches: {
+        Row: {
+          batch_number: string
+          created_at: string
+          created_by: string | null
+          godown_id: string
+          id: string
+          lot_number: string
+          paddy_batch_id: string | null
+          product: Database["public"]["Enums"]["product_type"]
+          quantity: number
+          source: string
+          variety: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          batch_number: string
+          created_at?: string
+          created_by?: string | null
+          godown_id: string
+          id?: string
+          lot_number: string
+          paddy_batch_id?: string | null
+          product: Database["public"]["Enums"]["product_type"]
+          quantity?: number
+          source?: string
+          variety?: string | null
+        }
+        Update: {
+          batch_number?: string
+          created_at?: string
+          created_by?: string | null
+          godown_id?: string
+          id?: string
+          lot_number?: string
+          paddy_batch_id?: string | null
+          product?: Database["public"]["Enums"]["product_type"]
+          quantity?: number
+          source?: string
+          variety?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "godown_batches_godown_id_fkey"
+            columns: ["godown_id"]
+            isOneToOne: false
+            referencedRelation: "storage_places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "godown_batches_paddy_batch_id_fkey"
+            columns: ["paddy_batch_id"]
+            isOneToOne: false
+            referencedRelation: "batch_payables"
+            referencedColumns: ["batch_id"]
+          },
+          {
+            foreignKeyName: "godown_batches_paddy_batch_id_fkey"
+            columns: ["paddy_batch_id"]
+            isOneToOne: false
+            referencedRelation: "batch_receivables"
+            referencedColumns: ["batch_id"]
+          },
+          {
+            foreignKeyName: "godown_batches_paddy_batch_id_fkey"
+            columns: ["paddy_batch_id"]
+            isOneToOne: false
+            referencedRelation: "paddy_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       godown_lot_inventory: {
         Row: {
           created_at: string
           godown_id: string
           id: string
           lot_number: string
+          product: Database["public"]["Enums"]["product_type"] | null
           quantity_qtl: number
           updated_at: string
+          variety: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1736,16 +1915,20 @@ export type Database = {
           godown_id: string
           id?: string
           lot_number: string
+          product?: Database["public"]["Enums"]["product_type"] | null
           quantity_qtl?: number
           updated_at?: string
+          variety?: string | null
         }
         Update: {
           created_at?: string
           godown_id?: string
           id?: string
           lot_number?: string
+          product?: Database["public"]["Enums"]["product_type"] | null
           quantity_qtl?: number
           updated_at?: string
+          variety?: string | null
         }
         Relationships: [
           {
@@ -2800,6 +2983,9 @@ export type Database = {
           bag_size: string | null
           batch_id: string
           batti_id: string | null
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           created_at: string
           created_by: string | null
           deduction_qtl: number
@@ -2830,6 +3016,9 @@ export type Database = {
           bag_size?: string | null
           batch_id: string
           batti_id?: string | null
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           created_by?: string | null
           deduction_qtl?: number
@@ -2859,6 +3048,9 @@ export type Database = {
           bag_size?: string | null
           batch_id?: string
           batti_id?: string | null
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           created_by?: string | null
           deduction_qtl?: number
@@ -3682,6 +3874,8 @@ export type Database = {
       }
       production_runs: {
         Row: {
+          arrived_at: string | null
+          arrived_qtl: number | null
           batch_id: string
           batti_id: string | null
           bran_qtl: number
@@ -3690,6 +3884,8 @@ export type Database = {
           created_by: string | null
           husk_qtl: number
           id: string
+          loading_place_id: string | null
+          loading_workflow_id: string | null
           notes: string | null
           paddy_issued_for_production_id: string | null
           paddy_silo_id: string | null
@@ -3702,6 +3898,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          arrived_at?: string | null
+          arrived_qtl?: number | null
           batch_id: string
           batti_id?: string | null
           bran_qtl?: number
@@ -3710,6 +3908,8 @@ export type Database = {
           created_by?: string | null
           husk_qtl?: number
           id?: string
+          loading_place_id?: string | null
+          loading_workflow_id?: string | null
           notes?: string | null
           paddy_issued_for_production_id?: string | null
           paddy_silo_id?: string | null
@@ -3721,6 +3921,8 @@ export type Database = {
           run_date?: string
         }
         Update: {
+          arrived_at?: string | null
+          arrived_qtl?: number | null
           batch_id?: string
           batti_id?: string | null
           bran_qtl?: number
@@ -3729,6 +3931,8 @@ export type Database = {
           created_by?: string | null
           husk_qtl?: number
           id?: string
+          loading_place_id?: string | null
+          loading_workflow_id?: string | null
           notes?: string | null
           paddy_issued_for_production_id?: string | null
           paddy_silo_id?: string | null
@@ -3764,6 +3968,13 @@ export type Database = {
           {
             foreignKeyName: "production_runs_batti_id_fkey"
             columns: ["batti_id"]
+            isOneToOne: false
+            referencedRelation: "storage_places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_runs_loading_place_id_fkey"
+            columns: ["loading_place_id"]
             isOneToOne: false
             referencedRelation: "storage_places"
             referencedColumns: ["id"]
@@ -3864,7 +4075,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       rice_batches: {
         Row: {
@@ -4866,6 +5085,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      assert_place_can_receive_load: {
+        Args: { p_place_id: string; p_quantity: number }
+        Returns: undefined
+      }
       assert_storage_locations_available: {
         Args: { p_storage_place_ids: string[] }
         Returns: boolean
@@ -4920,9 +5143,21 @@ export type Database = {
           total_quantity: number
         }[]
       }
+      cancel_cooker_unload: {
+        Args: { p_cooker_operation_id: string }
+        Returns: boolean
+      }
+      cancel_paddy_unload: {
+        Args: { p_intake_id: string; p_reason?: string }
+        Returns: undefined
+      }
       cancel_pending_issue_to_dryer: {
         Args: { p_drying_session_id: string }
         Returns: Json
+      }
+      cancel_silo_loading: {
+        Args: { p_expected_issue_id?: string; p_place_id: string }
+        Returns: number
       }
       cancel_unload_batch: {
         Args: { p_active_batch_id: string }
@@ -4956,6 +5191,14 @@ export type Database = {
         Args: { p_destinations: Json; p_mill_transfer_id: string }
         Returns: boolean
       }
+      complete_mill_batch_with_godown_plans: {
+        Args: {
+          p_destinations: Json
+          p_godown_plans?: Json
+          p_mill_transfer_id: string
+        }
+        Returns: boolean
+      }
       complete_mill_transfer: {
         Args: { p_mill_transfer_id: string }
         Returns: boolean
@@ -4965,24 +5208,25 @@ export type Database = {
           p_bag_size?: string
           p_batti_id?: string
           p_deduction: number
+          p_godown_plans?: Json
           p_intake_id: string
           p_lot_number?: string
           p_number_of_bags?: number
           p_paddy_silo_id?: string
           p_process?: string
+          p_purchase_rate?: number
           p_remarks?: string
+          p_set_purchase_rate?: boolean
           p_start_location_id?: string
           p_storage_image_url?: string
           p_tare: number
         }
         Returns: Json
       }
-      complete_silo_loading:
-        | { Args: { silo_id: string }; Returns: undefined }
-        | {
-            Args: { expected_issue_id?: string; silo_id: string }
-            Returns: undefined
-          }
+      complete_silo_loading: {
+        Args: { expected_issue_id?: string; silo_id: string }
+        Returns: undefined
+      }
       complete_unload_batch: {
         Args: { p_active_batch_id: string }
         Returns: boolean
@@ -5125,6 +5369,14 @@ export type Database = {
       }
       is_owner: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      issue_batch_to_production_manager: {
+        Args: { p_batch_id: string; p_notes?: string; p_quantity: number }
+        Returns: string
+      }
+      issue_lot_to_production_manager: {
+        Args: { p_batch_ids: string[]; p_process?: string; p_quantity: number }
+        Returns: string
+      }
       issue_mill_batch: {
         Args: { p_lots: Json; p_source_silo_id: string }
         Returns: string
@@ -5153,6 +5405,7 @@ export type Database = {
         Args: { p_source_event_id: string; p_source_silo_id: string }
         Returns: string
       }
+      join_distinct_labels: { Args: { p_values: string[] }; Returns: string }
       land_intake_in_place: {
         Args: {
           p_batch_id: string
@@ -5188,10 +5441,25 @@ export type Database = {
         }
         Returns: number
       }
+      move_stock_with_godown_plans: {
+        Args: {
+          p_adjustments?: Json
+          p_destination_id: string
+          p_godown_plans?: Json
+          p_lots: Json
+          p_remarks?: string
+          p_source_id: string
+        }
+        Returns: number
+      }
       next_batch_number: { Args: Record<PropertyKey, never>; Returns: string }
       next_dryer_run_number: {
         Args: { p_dried_plant_batch_id: string; p_dryer_id: string }
         Returns: number
+      }
+      next_godown_batch_number: {
+        Args: { p_product: Database["public"]["Enums"]["product_type"] }
+        Returns: string
       }
       next_issue_to_unload_number: {
         Args: Record<PropertyKey, never>
@@ -5201,6 +5469,22 @@ export type Database = {
       peek_issue_to_unload_number: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      peek_next_input_batch_name: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      plan_godown_arrival: {
+        Args: {
+          p_godown_id: string
+          p_lot_number: string
+          p_paddy_batch_id?: string
+          p_product: Database["public"]["Enums"]["product_type"]
+          p_quantity?: number
+          p_source?: string
+          p_variety: string
+        }
+        Returns: undefined
       }
       receive_into_machine: {
         Args: {
@@ -5320,17 +5604,6 @@ export type Database = {
         }
         Returns: string
       }
-      record_silo_loading_start: {
-        Args: {
-          batti_id: string
-          issue_id: string
-          process_text: string
-          qty_qtl: number
-          silo_id: string
-          variety_text: string
-        }
-        Returns: undefined
-      }
       release_storage_location_lock: {
         Args: {
           p_storage_place_id: string
@@ -5369,6 +5642,14 @@ export type Database = {
       save_transfer_adjustments: {
         Args: { p_rows: Json; p_workflow: string; p_workflow_id: string }
         Returns: number
+      }
+      start_cooker_unload: {
+        Args: {
+          p_allocations: Json
+          p_cooker_operation_id: string
+          p_godown_plans?: Json
+        }
+        Returns: boolean
       }
       start_cooking:
         | { Args: { p_cooker_operation_id: string }; Returns: boolean }
@@ -5417,6 +5698,10 @@ export type Database = {
             Args: { p_dryer_id: string; p_target_duration_seconds?: number }
             Returns: string
           }
+      start_dryer_unloads: {
+        Args: { p_batches: Json; p_godown_plans?: Json }
+        Returns: string[]
+      }
       start_drying_batch: {
         Args: {
           p_dryer_ids: string[]
@@ -5432,6 +5717,17 @@ export type Database = {
         Returns: string
       }
       start_drying_run: { Args: { p_session_id: string }; Returns: string }
+      start_issue_to_production: {
+        Args: {
+          p_batti_id: string
+          p_godown_plans?: Json
+          p_process: string
+          p_run_date: string
+          p_shares: Json
+          p_variety: string
+        }
+        Returns: undefined
+      }
       start_legacy_dryer_run: {
         Args: { p_dryer_id: string }
         Returns: {
@@ -5483,6 +5779,10 @@ export type Database = {
           p_workflow_id: string
         }
         Returns: number
+      }
+      transfer_destination_allowed: {
+        Args: { p_destination_id: string; p_source_type: string }
+        Returns: boolean
       }
       unload_from_dried_batch: {
         Args: { p_dried_batch_id: string; p_unload_quantity: number }

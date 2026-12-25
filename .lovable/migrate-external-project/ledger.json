@@ -4,16 +4,16 @@
     {
       "capability": "code",
       "source": "TanStack Start app (React 19), signed-in screens, tests",
-      "outcome": "All files copied unchanged from the repository",
-      "status": "in_progress",
-      "next_action": "Confirm build and tests"
+      "outcome": "All files copied unchanged. Build OK, 277 tests pass.",
+      "status": "verified",
+      "next_action": ""
     },
     {
       "capability": "schema",
       "source": "sql/01a_schema.sql + applied/*.sql + the two drizzle migrations in the repository",
-      "outcome": "Being applied unchanged to this project's Lovable Cloud database",
+      "outcome": "Applied unchanged: sql/01a_schema.sql, applied/*.sql, then the two drizzle migrations. 10 functions and 2 columns of the original database have no SQL in the repository and are missing here (listed in roadmap.md).",
       "status": "in_progress",
-      "next_action": "Apply in order and compare with the repository's database types"
+      "next_action": "User supplies the missing SQL or access to the original project"
     },
     {
       "capability": "records",
@@ -25,30 +25,30 @@
     {
       "capability": "auth identities",
       "source": "username + password accounts created by the Owner",
-      "outcome": "Sign-in code copied unchanged; no accounts carried over",
+      "outcome": "Sign-in copied unchanged, self sign-up off; first-time Owner form shows. No accounts carried over.",
       "status": "pending",
       "next_action": "User creates the Owner account on first visit"
     },
     {
       "capability": "authorization",
       "source": "user_roles, user_tab_permissions, is_owner/has_role/is_staff",
-      "outcome": "Comes with the schema, unchanged",
+      "outcome": "Roles, tab access and staff rules applied unchanged with the schema.",
       "status": "in_progress",
-      "next_action": "Check after schema is applied"
+      "next_action": "Check with real accounts"
     },
     {
       "capability": "uploaded file bytes",
       "source": "private storage buckets godown-photos, payment-proofs",
-      "outcome": "Buckets to be created; no files in the repository",
+      "outcome": "Private buckets godown-photos and payment-proofs created; no files in the repository.",
       "status": "pending",
       "next_action": "User supplies files if history must be kept"
     },
     {
       "capability": "external providers",
       "source": "Web Push (own Web Crypto implementation, VAPID_KEY_SEED)",
-      "outcome": "Code copied unchanged",
+      "outcome": "Web Push code copied; new VAPID_KEY_SEED generated.",
       "status": "in_progress",
-      "next_action": "Generate VAPID_KEY_SEED"
+      "next_action": "Confirm on a real browser after publishing"
     },
     {
       "capability": "public endpoints",
@@ -81,9 +81,9 @@
     {
       "capability": "secrets",
       "source": "VAPID_KEY_SEED, PUSH_CRON_SECRET (optional)",
-      "outcome": "Pending",
-      "status": "in_progress",
-      "next_action": "Generate VAPID_KEY_SEED"
+      "outcome": "VAPID_KEY_SEED generated. PUSH_CRON_SECRET not set, as in the source.",
+      "status": "verified",
+      "next_action": ""
     },
     {
       "capability": "cutover",
@@ -95,9 +95,9 @@
     {
       "capability": "verification",
       "source": "",
-      "outcome": "Pending",
+      "outcome": "Build OK, 277 tests pass, / leads to the first-time Owner form. Signed-in screens not exercised.",
       "status": "in_progress",
-      "next_action": "Build, tests, sign-in page"
+      "next_action": "User creates the Owner account, then walks through the screens"
     }
   ]
 }
