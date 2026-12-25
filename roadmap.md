@@ -183,3 +183,13 @@ Checked by clicking in the preview on 25 Dec 2026: silo over-issue blocked, Silo
 - Tried on a throwaway copy of the database and in the Silos screen with made-up data; no account in this copy, so no real sign-in.
 - [ ] Not tried on screen: Cooker/Boiler unload and Dryer issue started from Silos, storing rice from Mill.
 - Staff and permission checks left alone, as asked.
+
+## Three open gaps closed (25 Dec 2026)
+
+- [x] Settings' allowed destinations are enforced by the database for Dryer, Cooker and Boiler unloads, issues from a silo into a machine, and Direct to Plant trucks (which follow the Issue to Production "Load into" list). Tried in a database run that was undone: default lists, a saved list, and a single unit taken out are each allowed or refused as Settings says.
+- [x] Cancel on an issue to the Mill (Mill → Going to mill) until its rice is stored: the grain goes back into the Mill paddy silo and the Mill Batch, its analysis and its records are removed; the MB number is not reused. Tried in a database run that was undone, including the refusals (already cancelled, already stored, silo has no room left).
+- [x] Failed list reads say "Some records could not be loaded" instead of showing an empty list: Mill, Production Output, Sales, Dashboard, the accounts screens, Reports, Users, Storage, Inventory, Batches (test: `src/test/loaded-rows.test.ts`).
+- [ ] Not clicked in the app: the Mill Cancel button and a refused unload, issue or Direct to Plant truck — this copy has no account, places or stock.
+- [ ] Lookups made while saving a payment or loan (Pending Amounts, Loans) still ignore a failed read.
+- [ ] "Cancelling…", "cancelled" and "Failed to cancel the issue" have no Telugu wording yet.
+- This copy's database change files were removed when the project was remixed; the database itself has every change.
