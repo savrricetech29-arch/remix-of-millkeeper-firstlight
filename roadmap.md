@@ -191,5 +191,13 @@ Checked by clicking in the preview on 25 Dec 2026: silo over-issue blocked, Silo
 - [x] Failed list reads say "Some records could not be loaded" instead of showing an empty list: Mill, Production Output, Sales, Dashboard, the accounts screens, Reports, Users, Storage, Inventory, Batches (test: `src/test/loaded-rows.test.ts`).
 - [ ] Not clicked in the app: the Mill Cancel button and a refused unload, issue or Direct to Plant truck — this copy has no account, places or stock.
 - [ ] Lookups made while saving a payment or loan (Pending Amounts, Loans) still ignore a failed read.
-- [ ] "Cancelling…", "cancelled" and "Failed to cancel the issue" have no Telugu wording yet.
+- [x] "Cancelling…", "cancelled" and "Failed to cancel the issue" have Telugu wording.
 - This copy's database change files were removed when the project was remixed; the database itself has every change.
+
+## Silos and Plant: sent database functions and screen fixes (25 Dec 2026)
+
+- [x] The 9 database functions sent from the original project are applied (Cooker/Boiler unload, Dryer unload start and cancel, issue into a machine, cooking complete and three helpers), with the Settings destination check kept in the two that had it.
+- [x] Screen: room left counts arriving loads (Cooker/Boiler unload, Plant dryer defaults and unload split), double-tap locks on Issue to Dryer and Cooker/Boiler buttons, Batch History and godown batches say when they failed to load, Cooker/Boiler and Batch History labels translated, Silos uses the shared failed-list helper.
+- Tried in a database run that was undone: a Cooker unload into a place without room is refused, a place holding grain keeps its labels, godown details stay with their unload, cancel removes them, Transfer Complete stores the lot.
+- [ ] Not tried: Dryer unload start/cancel and the issue into a machine with the new functions; nothing clicked in the app (no account in this copy).
+

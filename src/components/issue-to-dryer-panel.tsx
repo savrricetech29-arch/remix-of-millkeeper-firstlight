@@ -1,5 +1,6 @@
 import { loadedRows } from "@/lib/loaded-rows";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createInFlight } from "@/lib/in-flight";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/db";
 import { Card } from "@/components/ui/card";
@@ -589,6 +590,8 @@ export function IssueToDryerPanel() {
     setSelectedDryers([{ ...onlyDryer, quantity: onlyDryerMatch }]);
   }, [onlyDryer, onlyDryerMatch, dryerQtyTouched, sourceTotal]);
 
+  // Taken the moment a button is tapped, so a fast second tap cannot send the step twice.
+  const inFlight = useRef(createInFlight()).current;
   const issue = useMutation({
     mutationFn: async () => {
       if (!quantitiesMatch || !selectedSilos.length || !selectedDryers.length)
@@ -706,8 +709,11 @@ export function IssueToDryerPanel() {
         })),
       },
       async () => {
-        await issue.mutateAsync();
-        if (muteRoute) routeWarning.mute();
+        const issued = await inFlight.run("issue", async () => {
+          await issue.mutateAsync();
+          return true;
+        });
+        if (issued && muteRoute) routeWarning.mute();
       },
     );
   const complete = useMutation({
@@ -1034,7 +1040,11 @@ export function IssueToDryerPanel() {
                   variant="outline"
                   className="h-10"
                   disabled={cancelIssue.isPending || complete.isPending}
-                  onClick={() => cancelIssue.mutate(batch)}
+                  onClick={() =>
+                    void inFlight.run("transfer", () =>
+                      cancelIssue.mutateAsync(batch).catch(() => {}),
+                    )
+                  }
                 >
                   {cancelIssue.isPending ? t("Cancelling…") : t("Cancel")}
                 </Button>
@@ -1042,7 +1052,9 @@ export function IssueToDryerPanel() {
               <Button
                 className="h-10 flex-1 bg-green-600 hover:bg-green-700 thumb-bar"
                 disabled={complete.isPending || cancelIssue.isPending}
-                onClick={() => complete.mutate(batch)}
+                onClick={() =>
+                  void inFlight.run("transfer", () => complete.mutateAsync(batch).catch(() => {}))
+                }
               >
                 {complete.isPending ? t("Completing…") : t("TRANSFER COMPLETE")}
               </Button>
@@ -1545,7 +1557,12 @@ export function IssueToDryerPanel() {
             <Button variant="outline" onClick={() => setAnalysisBatch(null)}>
               {t("Cancel")}
             </Button>
-            <Button disabled={saveAnalysis.isPending} onClick={() => saveAnalysis.mutate()}>
+            <Button
+              disabled={saveAnalysis.isPending}
+              onClick={() =>
+                void inFlight.run("analysis", () => saveAnalysis.mutateAsync().catch(() => {}))
+              }
+            >
               {saveAnalysis.isPending ? t("Saving…") : t("SAVE")}
             </Button>
           </DialogFooter>

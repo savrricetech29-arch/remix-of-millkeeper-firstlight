@@ -3929,6 +3929,12 @@ function PlantPage() {
     return toNumber(dryer?.quantity);
   };
 
+  // Loads already on their way into a dryer take up its room too.
+  const getDryerArriving = (dryerId: string) => {
+    const dryer = (dryers ?? []).find((item: any) => String(item.id) === String(dryerId));
+    return toNumber(dryer?.loading_qty_qtl);
+  };
+
   const getDryerCapacity = (dryerId: string) => {
     const dryer = (dryers ?? []).find((item: any) => String(item.id) === String(dryerId));
     return toNumber(dryer?.capacity);
@@ -3941,7 +3947,10 @@ function PlantPage() {
 
       const currentFill = getDryerCurrentFill(dryer.id);
       const capacity = getDryerCapacity(dryer.id);
-      const availableCapacity = Math.max(0, capacity - currentFill);
+      const availableCapacity = Math.max(
+        0,
+        capacity - currentFill - getDryerArriving(dryer.id),
+      );
       const defaultQty = Math.min(remainingSource, availableCapacity);
       remainingSource = Math.max(0, remainingSource - defaultQty);
 
@@ -3967,7 +3976,10 @@ function PlantPage() {
 
       const currentFill = getDryerCurrentFill(dryer.id);
       const capacity = getDryerCapacity(dryer.id);
-      const availableCapacity = Math.max(0, capacity - currentFill);
+      const availableCapacity = Math.max(
+        0,
+        capacity - currentFill - getDryerArriving(dryer.id),
+      );
       const defaultQty = Math.min(remainingSource, availableCapacity);
       remainingSource = Math.max(0, remainingSource - defaultQty);
 
@@ -4096,9 +4108,7 @@ function PlantPage() {
       const candidate = destinationIndex.find(
         (destination: any) => String(destination.id) === String(destinationId),
       );
-      const capacity = candidate?.capacity != null ? Number(candidate.capacity) : null;
-      const currentQty = Number(candidate?.quantity || 0);
-      const availableCapacity = capacity != null ? Math.max(0, capacity - currentQty) : remaining;
+      const availableCapacity = roomLeft(candidate) ?? remaining;
       const qty = Math.min(remaining, availableCapacity);
       if (qty > 0) {
         nextQuantities[destinationId] = String(Number(qty.toFixed(3)));

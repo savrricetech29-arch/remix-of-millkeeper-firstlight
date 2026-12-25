@@ -274,7 +274,7 @@ export function useGodownArrivals() {
 export function GodownBatchesCard({ product }: { product: string }) {
   const { t } = useLanguage();
   const kind = asGodownProduct(product);
-  const { data: rows = [] } = useQuery({
+  const { data: rows = [], isError } = useQuery({
     queryKey: ["godown-batches", kind],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -295,9 +295,20 @@ export function GodownBatchesCard({ product }: { product: string }) {
   const lots = useGodownLots();
   const leftNow = (row: { godown_id?: string | null; lot_number?: string | null }) =>
     ton(lotQuantityNow(lots, row.godown_id, row.lot_number));
+  if (isError && rows.length === 0)
+    return (
+      <Card className="mt-6 p-4 text-sm text-destructive" role="alert">
+        {t("Godown batches could not be loaded.")}
+      </Card>
+    );
   if (rows.length === 0) return null;
   return (
     <Card className="mt-6 p-4">
+      {isError && (
+        <div className="mb-3 text-sm text-destructive" role="alert">
+          {t("Godown batches could not be loaded.")}
+        </div>
+      )}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="text-base font-semibold">
           {t(productLabel(kind))} {t("batches in godowns")}

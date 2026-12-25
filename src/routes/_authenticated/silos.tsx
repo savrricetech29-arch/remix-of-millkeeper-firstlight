@@ -101,21 +101,11 @@ import {
   type AdjustmentEntry,
 } from "@/lib/transfer-adjustments";
 
-/**
- * The rows of a list the screen reads. A list that could not be read says so instead of
- * looking like an empty one.
- */
+import { loadedRows as loadedRowsFor } from "@/lib/loaded-rows";
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- this screen reads loosely typed rows
-function loadedRows(result: { data: any[] | null; error: unknown }): any[] {
-  if (result.error) {
-    console.error("Silos could not load a list:", result.error);
-    toast.error("Some stock records could not be loaded. The figures shown may be incomplete.", {
-      id: "silos-load-failed",
-    });
-    throw result.error;
-  }
-  return result.data ?? [];
-}
+const loadedRows = (result: { data: any[] | null; error: unknown }): any[] =>
+  loadedRowsFor(result, "silos");
 import {
   isGodownKind,
   isRiceKind,

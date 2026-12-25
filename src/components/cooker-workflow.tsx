@@ -2,6 +2,7 @@ import { loadedRows } from "@/lib/loaded-rows";
 import { ActiveTransferAdjustments } from "@/components/transfer-adjustments";
 import { flushTransferAdjustments } from "@/lib/transfer-adjustment-saves";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createInFlight } from "@/lib/in-flight";
 import {
   CookerEquipmentContext,
   equipmentProcessDone,
@@ -389,6 +390,8 @@ function CookerCard({
   const [flipped, setFlipped] = useState(false);
   const [now, setNow] = useState(Date.now());
   const [pendingRpc, setPendingRpc] = useState<string | null>(null);
+  // Taken the moment a button is tapped, so a fast second tap cannot send the step twice.
+  const cardLock = useRef(createInFlight()).current;
   const equipment = useContext(CookerEquipmentContext);
   const w = useEquipmentWords();
   // Cookers only steam; boilers only boil.
@@ -677,7 +680,12 @@ function CookerCard({
       setTargetDialogOpen(true);
       return;
     }
+    if (cardLock.isRunning("card")) return;
     if (rpc === "start_cooking") setTargetDialogOpen(false);
+    await cardLock.run("card", () => runOperation(rpc, requestedTargetSeconds));
+  };
+
+  const runOperation = async (rpc: string, requestedTargetSeconds?: number | null) => {
     setPendingRpc(rpc);
     try {
       const operationId = displayOperation?.id;
@@ -722,6 +730,10 @@ function CookerCard({
     discolourGrain: number | null;
     moisture: number | null;
   }) => {
+    await cardLock.run("card", () => insertCardAnalysis(payload));
+  };
+
+  const insertCardAnalysis = async (payload: Parameters<typeof saveCardAnalysis>[0]) => {
     try {
       setPendingRpc("record_cooker_analysis");
       if (payload.plantBatchId) {
@@ -876,7 +888,7 @@ function CookerCard({
                       void callOperation("stop_cooking");
                     }}
                   >
-                    {pendingRpc === "stop_cooking" ? "Saving…" : w("OFF COOKER")}
+                    {pendingRpc === "stop_cooking" ? t("Saving…") : w("OFF COOKER")}
                   </Button>
                 </>
               )}
@@ -896,7 +908,7 @@ function CookerCard({
                         void callOperation("start_cooking");
                       }}
                     >
-                      {pendingRpc === "start_cooking" ? "Saving…" : w("START COOKER")}
+                      {pendingRpc === "start_cooking" ? t("Saving…") : w("START COOKER")}
                     </Button>
                   </div>
                 )}
@@ -1346,6 +1358,7 @@ export function CookerWorkflow({
   const [isCancellingIssue, setIsCancellingIssue] = useState(false);
   // Taken the moment a button is tapped, so a fast second tap cannot send the step twice.
   const actionLock = useRef(false);
+  const inFlight = useRef(createInFlight()).current;
   const [analysisBatch, setAnalysisBatch] = useState<any>(null);
   const [isSavingAnalysis, setIsSavingAnalysis] = useState(false);
 
@@ -2271,7 +2284,9 @@ export function CookerWorkflow({
         ],
       },
       async () => {
-        const result = await issue();
+        // A second tap while the issue is being saved does nothing.
+        if (inFlight.isRunning("issue")) return false;
+        const result = await inFlight.run("issue", () => issue());
         if (muteRoute && (result as unknown) !== false) routeWarning.mute();
         return result;
       },
@@ -2348,6 +2363,10 @@ export function CookerWorkflow({
     moisture: number | null;
     remaining?: number | null;
   }) => {
+    await inFlight.run("analysis", () => insertAnalysis(payload));
+  };
+
+  const insertAnalysis = async (payload: Parameters<typeof saveAnalysis>[0]) => {
     setIsSavingAnalysis(true);
     try {
       const { error } = await supabase.from("cooker_analysis_records").insert({
@@ -2541,6 +2560,7 @@ export function CookerWorkflow({
       // way stays Loading, and a running machine keeps running.
       toast.success(w("Cooker unload completed"));
       refresh();
+      godownArrivals.refresh();
       setUnloadOperationId("");
       setAllocations([]);
     } catch (error: any) {
@@ -2832,7 +2852,7 @@ export function CookerWorkflow({
                 disabled={isCancellingUnload || isCompletingUnload}
                 onClick={() => void cancelUnload(String(entry.cooker_operation_id))}
               >
-                {isCancellingUnload ? "Cancelling…" : "Cancel"}
+                {isCancellingUnload ? t("Cancelling…") : t("Cancel")}
               </Button>
               <Button
                 type="button"
@@ -2843,7 +2863,7 @@ export function CookerWorkflow({
                   void completeUnload(String(entry.cooker_operation_id));
                 }}
               >
-                {isCompletingUnload ? "Completing…" : "TRANSFER COMPLETE"}
+                {isCompletingUnload ? t("Completing…") : t("TRANSFER COMPLETE")}
               </Button>
             </div>
           )}
@@ -3375,7 +3395,7 @@ export function CookerWorkflow({
                     }
                     onClick={() => setConfirmOpen(true)}
                   >
-                    {isIssuing ? "Saving…" : w("ISSUE TO COOKER")}
+                    {isIssuing ? t("Saving…") : w("ISSUE TO COOKER")}
                   </Button>
                 </div>
               </Card>
@@ -3579,7 +3599,7 @@ export function CookerWorkflow({
                                 disabled={isCompletingIssue || isCancellingIssue}
                                 onClick={() => void completeCleanCookerTransfer(entry.id)}
                               >
-                                {isCompletingIssue ? "Completing…" : "TRANSFER COMPLETE"}
+                                {isCompletingIssue ? t("Completing…") : t("TRANSFER COMPLETE")}
                               </Button>
                             </div>
                           </Card>
@@ -3931,7 +3951,7 @@ export function CookerWorkflow({
                                       disabled={isCompletingIssue}
                                       onClick={() => void completeIssue(String(operation.id))}
                                     >
-                                      {isCompletingIssue ? "Completing…" : "TRANSFER COMPLETE"}
+                                      {isCompletingIssue ? t("Completing…") : t("TRANSFER COMPLETE")}
                                     </Button>
                                   )}
                               </div>
@@ -4734,32 +4754,16 @@ export function CookerWorkflow({
                                         {placeTypeLabel(destination?.type) || "Storage"})
                                       </span>
                                       <span className="text-muted-foreground">
-                                        Available{" "}
-                                        {ton(
-                                          destination?.capacity == null
-                                            ? 0
-                                            : Math.max(
-                                                0,
-                                                Number(destination.capacity) -
-                                                  Number(destination.quantity || 0),
-                                              ),
-                                        )}
+                                        {t("Available")} {ton(roomLeft(destination) ?? 0)}
                                       </span>
                                     </div>
                                     <div className="text-sm text-muted-foreground">
-                                      Allocated: {ton(allocation.quantity)}
+                                      {t("Allocated")}: {ton(allocation.quantity)}
                                     </div>
                                     {isGodown(destination?.type) &&
                                       godownArrivals.fields(unloadGodownEntry(destination))}
                                     {(() => {
-                                      const room =
-                                        destination?.capacity == null
-                                          ? null
-                                          : Math.max(
-                                              0,
-                                              Number(destination.capacity) -
-                                                Number(destination.quantity || 0),
-                                            );
+                                      const room = roomLeft(destination);
                                       const match = matchSourceQuantity({
                                         sourceTotal: unloadSourceTotal,
                                         otherDestinationsTotal: allocations.reduce(
@@ -4878,7 +4882,7 @@ export function CookerWorkflow({
                                 disabled={isStartingUnload || !unloadHasMatch}
                                 onClick={() => void startUnloadChecked()}
                               >
-                                {isStartingUnload ? "Saving…" : "START UNLOAD"}
+                                {isStartingUnload ? t("Saving…") : t("START UNLOAD")}
                               </Button>
                             )}
                           </div>
